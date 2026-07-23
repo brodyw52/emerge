@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/emerge-career-design-system-a9ce3726-b7e0-4340-9bde-849af2614e48/slides.css">
+  <link rel="stylesheet" href="_ds/emerge-career-design-system-a9ce3726-b7e0-4340-9bde-849af2614e48/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/emerge-career-design-system-a9ce3726-b7e0-4340-9bde-849af2614e48/styles.css">
+  <script src="_ds/emerge-career-design-system-a9ce3726-b7e0-4340-9bde-849af2614e48/_ds_bundle.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Convoy 3 — goal dashboard</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #110A09; }
+    a { color: #FFFFFF; }
+    a:hover { text-decoration: underline; }
+    input:focus, select:focus, button:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 1px; }
+    ::placeholder { color: rgba(255,255,255,0.35); }
+  </style>
+</helmet>
+<div class="ec-root" data-ec-theme="gov" style="min-height:100vh;background:#110A09;color:#FFFFFF;font-family:var(--ec-font-body)">
+  <div style="max-width:1200px;margin:0 auto;padding:36px 32px 72px;display:flex;flex-direction:column;gap:28px">
+
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <img src="assets/logo.svg" alt="Emerge Career" style="height:18px;display:block">
+          <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.55)">Emerge Career · Growth experiment</span>
+        </div>
+        <h1 style="font-family:var(--ec-font-display);font-weight:300;font-size:44px;line-height:1.05;letter-spacing:-0.01em;color:#FFFFFF;margin:0">Convoy 3</h1>
+        <div style="font-size:14px;color:rgba(255,255,255,0.55);text-wrap:pretty">WhatsApp cohort · 47 treatment students (16 joined) · launched Mon Jul 20 · kill / continue Wed Aug 13 (day 24) · window ends Aug 19 (day 30)</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:12px">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+          <span style="border:1px solid rgba(255,255,255,0.3);border-radius:4px;padding:3px 10px;font-size:12px;font-weight:500;color:rgba(255,255,255,0.85)">{{ dayLabel }}</span>
+          <span style="{{ cOnSt }}">{{ cOn }} on pace</span>
+          <span style="{{ cBehindSt }}">{{ cBehind }} behind</span>
+          <span style="{{ cOffSt }}">{{ cOff }} off track</span>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="display:flex;border:1px solid rgba(255,255,255,0.25);border-radius:4px;padding:2px;gap:2px">
+            <button onClick="{{ setGraphs }}" style="{{ graphsBtnSt }}">Graphs</button>
+            <button onClick="{{ setNumbers }}" style="{{ numbersBtnSt }}">Numbers</button>
+            <button onClick="{{ setDotplot }}" style="{{ dotplotBtnSt }}">Dot plot</button>
+          </div>
+          <button onClick="{{ openLog }}" style="background:#FFFFFF;color:#110A09;border:none;border-radius:4px;padding:10px 18px;font-size:14px;font-weight:500;font-family:inherit;cursor:pointer" style-hover="background:rgba(255,255,255,0.85)">Log this week</button>
+        </div>
+      </div>
+    </div>
+
+    <sc-if value="{{ isGraphs }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:20px" data-screen-label="Graphs view">
+
+        <div style="border:1px solid rgba(255,255,255,0.28);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.55)">Lagging hero · permit conversion</span>
+              <div style="display:flex;align-items:center;gap:10px">
+                <span style="font-weight:500;font-size:20px;color:#FFFFFF">Cumulative permit pace</span>
+                <button onClick="{{ heroToggle }}" aria-label="Show definition" style="width:20px;height:20px;border-radius:9999px;border:1px solid rgba(255,255,255,0.4);background:transparent;color:rgba(255,255,255,0.6);font-size:12px;line-height:1;cursor:pointer;font-family:inherit;padding:0">i</button>
+              </div>
+              <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,0.6)"><span style="width:18px;height:0;border-top:2px dashed #FFFFFF;display:inline-block"></span>Target {{ finLabel }}</div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,0.6)"><span style="width:18px;height:0;border-top:2px solid #FFFFFF;display:inline-block"></span>Baseline 21.7%</div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,0.6)"><span style="width:10px;height:10px;border-radius:9999px;background:#D03A14;display:inline-block"></span>Actual</div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,0.6)"><span style="width:18px;height:0;border-top:2px dashed #B91C1C;display:inline-block"></span>Kill / continue · day 24</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+              <div style="font-family:var(--ec-font-display);font-weight:300;font-size:40px;line-height:1;color:#FFFFFF">{{ heroNow }}</div>
+              <div style="font-size:13px;color:rgba(255,255,255,0.5)">goal {{ heroGoal }}</div>
+            </div>
+          </div>
+          <sc-if value="{{ heroDefOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:13px;line-height:1.5;color:rgba(255,255,255,0.6);border-top:1px solid rgba(255,255,255,0.12);padding-top:10px">ITT — permits earned ÷ all 47 treatment students (not just convoy joiners).</div>
+          </sc-if>
+          <div style="position:relative">
+            <svg viewBox="0 0 960 400" style="width:100%;display:block" onMouseMove="{{ heroMove }}" onMouseLeave="{{ heroLeave }}">
+              <sc-for list="{{ heroY }}" as="g" hint-placeholder-count="0">
+                <line x1="52" x2="940" y1="{{ g.y }}" y2="{{ g.y }}" stroke="rgba(255,255,255,0.08)"></line>
+              </sc-for>
+              <text x="496" y="398" text-anchor="middle" font-size="11" fill="rgba(255,255,255,0.35)" font-family="PP Neue Montreal, sans-serif">Days since launch</text>
+              {{ heroLabels }}
+              <path d="{{ heroArea }}" fill="rgba(255,255,255,0.05)"></path>
+              <path d="{{ heroTarget }}" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="7 6"></path>
+              <path d="{{ heroBase }}" fill="none" stroke="#FFFFFF" stroke-width="2"></path>
+              <line x1="{{ killX }}" x2="{{ killX }}" y1="20" y2="360" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="5 4"></line>
+              <text x="{{ killTx }}" y="36" text-anchor="end" font-size="12" font-weight="500" fill="#B91C1C" font-family="PP Neue Montreal, sans-serif">Kill / continue · day 24</text>
+              <line x1="{{ todayX }}" x2="{{ todayX }}" y1="20" y2="360" stroke="rgba(255,255,255,0.35)" stroke-dasharray="2 4"></line>
+              <sc-if value="{{ tipShow }}" hint-placeholder-val="{{ false }}">
+                <line x1="{{ tipX }}" x2="{{ tipX }}" y1="20" y2="360" stroke="rgba(255,255,255,0.25)"></line>
+              </sc-if>
+              <path d="{{ heroActual }}" fill="none" stroke="#D03A14" stroke-width="3"></path>
+              <sc-for list="{{ heroDots }}" as="dt" hint-placeholder-count="0">
+                <circle cx="{{ dt.cx }}" cy="{{ dt.cy }}" r="5" fill="#D03A14" stroke="#110A09" stroke-width="2"></circle>
+              </sc-for>
+            </svg>
+            <sc-if value="{{ tipShow }}" hint-placeholder-val="{{ false }}">
+              <div style="{{ tipPos }}">
+                <div style="background:#241715;border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;min-width:190px">
+                  <div style="font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.55)">{{ tipTitle }}</div>
+                  <sc-for list="{{ tipRows }}" as="tr2" hint-placeholder-count="0">
+                    <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#FFFFFF">
+                      <span style="{{ tr2.swSt }}"></span>
+                      <span style="color:rgba(255,255,255,0.6);width:60px;flex:0 0 auto">{{ tr2.label }}</span>
+                      <span style="font-weight:500">{{ tr2.val }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <div onClick="{{ ns.toggle }}" style="border:1px solid rgba(255,255,255,0.28);border-radius:8px;padding:24px;display:flex;gap:28px;flex-wrap:wrap;cursor:pointer" style-hover="border-color:rgba(255,255,255,0.45)">
+          <div style="display:flex;flex-direction:column;gap:10px;min-width:230px;flex:0 0 auto">
+            <div style="display:flex;align-items:center;gap:8px">
+              <svg viewBox="0 0 16 15" style="width:14px;height:13px;flex:0 0 auto"><path d="M8 0l2.4 4.9 5.4.8-3.9 3.8.9 5.4L8 12.3 3.2 14.9l.9-5.4L.2 5.7l5.4-.8z" fill="#D03A14"></path></svg>
+              <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.55)">North star · leading</span>
+            </div>
+            <div style="font-size:16px;font-weight:500;color:#FFFFFF">Exams / day per active member</div>
+            <div style="font-family:var(--ec-font-display);font-weight:300;font-size:56px;line-height:1;color:#FFFFFF">{{ ns.valueText }}</div>
+            <div style="font-size:13px;color:rgba(255,255,255,0.5)">{{ ns.valueSub }} · {{ ns.targetNow }}</div>
+            <div><span style="{{ ns.pillSt }}">{{ ns.statusLabel }}</span></div>
+            <sc-if value="{{ ns.defOpen }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:13px;line-height:1.5;color:rgba(255,255,255,0.6);border-top:1px solid rgba(255,255,255,0.12);padding-top:10px;max-width:260px">{{ ns.def }}</div>
+            </sc-if>
+          </div>
+          <div style="flex:1 1 380px;min-width:320px;display:flex;align-items:flex-end">
+            <svg viewBox="{{ ns.vb }}" style="width:100%;display:block">
+              <sc-if value="{{ ns.hasCeil }}" hint-placeholder-val="{{ false }}">
+                <rect x="{{ ns.ceilX }}" y="{{ ns.ceilY }}" width="{{ ns.ceilW }}" height="{{ ns.ceilH }}" fill="rgba(185,28,28,0.08)"></rect>
+              </sc-if>
+              <line x1="{{ ns.x1 }}" x2="{{ ns.x2 }}" y1="{{ ns.pb }}" y2="{{ ns.pb }}" stroke="rgba(255,255,255,0.15)"></line>
+              <sc-if value="{{ ns.hasBase }}" hint-placeholder-val="{{ false }}">
+                <path d="{{ ns.basePath }}" fill="none" stroke="#FFFFFF" stroke-width="2"></path>
+              </sc-if>
+              <path d="{{ ns.targetPath }}" fill="none" stroke="{{ ns.targetColor }}" stroke-width="2" stroke-dasharray="{{ ns.targetDash }}"></path>
+              <path d="{{ ns.actualPath }}" fill="none" stroke="#D03A14" stroke-width="2.5"></path>
+              <sc-for list="{{ ns.dots }}" as="dt" hint-placeholder-count="0">
+                <circle cx="{{ dt.cx }}" cy="{{ dt.cy }}" r="4.5" fill="#D03A14" stroke="#110A09" stroke-width="2"></circle>
+              </sc-for>
+              {{ ns.axisText }}
+            </svg>
+          </div>
+          <div style="flex:1 0 100%;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+            <sc-for list="{{ ns.legend }}" as="l" hint-placeholder-count="0">
+              <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:rgba(255,255,255,0.6)"><span style="{{ l.sw }}"></span>{{ l.t }}</div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="border:1px solid rgba(255,255,255,0.28);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.55)">Cohort split · exams per member per day</span>
+              <span style="font-weight:500;font-size:20px;color:#FFFFFF">Joiners vs invited-only vs the whole arm</span>
+              <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,0.6)"><span style="width:18px;height:0;border-top:3px solid #D03A14;display:inline-block"></span>WhatsApp joiners (16)</div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,0.6)"><span style="width:18px;height:0;border-top:2px solid rgba(255,255,255,0.45);display:inline-block"></span>Invited, didn't join (31)</div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,0.6)"><span style="width:18px;height:0;border-top:2px dashed #FFFFFF;display:inline-block"></span>Entire arm (47)</div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,0.6)"><span style="width:18px;height:0;border-top:2px solid #FFFFFF;display:inline-block"></span>{{ grpBaseLabel }}</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+              <div style="font-family:var(--ec-font-display);font-weight:300;font-size:40px;line-height:1;color:#FFFFFF">{{ grpRatio }}</div>
+              <div style="font-size:13px;color:rgba(255,255,255,0.5)">{{ grpRatioSub }}</div>
+            </div>
+          </div>
+          <svg viewBox="0 0 960 300" style="width:100%;display:block">
+            <sc-for list="{{ grpGrid }}" as="g2" hint-placeholder-count="0">
+              <line x1="52" x2="940" y1="{{ g2.y }}" y2="{{ g2.y }}" stroke="rgba(255,255,255,0.08)"></line>
+            </sc-for>
+            {{ grpLabels }}
+            <line x1="{{ grpLaunchX }}" x2="{{ grpLaunchX }}" y1="24" y2="260" stroke="rgba(255,255,255,0.35)" stroke-dasharray="2 4"></line>
+            <line x1="52" x2="940" y1="{{ grpBaseY }}" y2="{{ grpBaseY }}" stroke="#FFFFFF" stroke-width="2"></line>
+            <path d="{{ grpAll }}" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 5"></path>
+            <path d="{{ grpNot }}" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"></path>
+            <path d="{{ grpJoin }}" fill="none" stroke="#D03A14" stroke-width="3"></path>
+          </svg>
+          <div style="font-size:12px;color:rgba(255,255,255,0.45)">Daily practice exams ÷ group size, Jul 10 – 23. Jul 23 is the export day and may be a partial day. Rebuilt from each timeseries drop.</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.55)">Diagnostics · weekly leading metrics</span>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px">
+            <sc-for list="{{ diagCards }}" as="m" hint-placeholder-count="6">
+              <div onClick="{{ m.toggle }}" style="border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:12px;cursor:pointer" style-hover="border-color:rgba(255,255,255,0.38)">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                  <div style="display:flex;flex-direction:column;gap:6px">
+                    <div style="font-size:14px;font-weight:500;color:rgba(255,255,255,0.85)">{{ m.name }}</div>
+                    <sc-if value="{{ m.hasFlag }}" hint-placeholder-val="{{ false }}">
+                      <span style="align-self:flex-start;border:1px solid #D97706;background:rgba(217,119,6,0.22);color:#FFFFFF;border-radius:4px;padding:2px 7px;font-size:11px;font-weight:500">{{ m.flag }}</span>
+                    </sc-if>
+                  </div>
+                  <span style="{{ m.pillSt }}">{{ m.statusLabel }}</span>
+                </div>
+                <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+                  <div style="font-family:var(--ec-font-display);font-weight:300;font-size:34px;line-height:1;color:#FFFFFF">{{ m.valueText }}</div>
+                  <div style="font-size:12px;color:rgba(255,255,255,0.5)">{{ m.valueSub }} · {{ m.targetNow }}</div>
+                </div>
+                <svg viewBox="{{ m.vb }}" style="width:100%;display:block">
+                  <sc-if value="{{ m.hasCeil }}" hint-placeholder-val="{{ false }}">
+                    <rect x="{{ m.ceilX }}" y="{{ m.ceilY }}" width="{{ m.ceilW }}" height="{{ m.ceilH }}" fill="rgba(185,28,28,0.08)"></rect>
+                  </sc-if>
+                  <line x1="{{ m.x1 }}" x2="{{ m.x2 }}" y1="{{ m.pb }}" y2="{{ m.pb }}" stroke="rgba(255,255,255,0.15)"></line>
+                  <sc-if value="{{ m.hasBase }}" hint-placeholder-val="{{ false }}">
+                    <path d="{{ m.basePath }}" fill="none" stroke="#FFFFFF" stroke-width="2"></path>
+                  </sc-if>
+                  <path d="{{ m.targetPath }}" fill="none" stroke="{{ m.targetColor }}" stroke-width="2" stroke-dasharray="{{ m.targetDash }}"></path>
+                  <path d="{{ m.actualPath }}" fill="none" stroke="#D03A14" stroke-width="2.5"></path>
+                  <sc-for list="{{ m.dots }}" as="dt" hint-placeholder-count="0">
+                    <circle cx="{{ dt.cx }}" cy="{{ dt.cy }}" r="4.5" fill="#D03A14" stroke="#110A09" stroke-width="2"></circle>
+                  </sc-for>
+                  {{ m.axisText }}
+                </svg>
+                <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                  <sc-for list="{{ m.legend }}" as="l" hint-placeholder-count="0">
+                    <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:rgba(255,255,255,0.6)"><span style="{{ l.sw }}"></span>{{ l.t }}</div>
+                  </sc-for>
+                </div>
+                <sc-if value="{{ m.defOpen }}" hint-placeholder-val="{{ false }}">
+                  <div style="font-size:13px;line-height:1.5;color:rgba(255,255,255,0.6);border-top:1px solid rgba(255,255,255,0.12);padding-top:10px">{{ m.def }}</div>
+                </sc-if>
+                <sc-if value="{{ m.rosterOpen }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;flex-direction:column;gap:16px;border-top:1px solid rgba(255,255,255,0.12);padding-top:12px">
+                    <div style="display:flex;flex-direction:column;gap:10px">
+                      <span style="font-size:12px;font-weight:500;color:rgba(255,255,255,0.8)">{{ m.rosterJHead }}</span>
+                      <div style="display:flex;flex-wrap:wrap;gap:8px 6px">
+                        <sc-for list="{{ m.rosterJ }}" as="stu" hint-placeholder-count="0">
+                          <div style="display:flex;flex-direction:column;align-items:center;gap:2px;width:52px">
+                            <svg viewBox="0 0 36 36" style="width:30px;height:30px">
+                              <circle cx="18" cy="18" r="15" fill="{{ stu.fill }}" stroke="{{ stu.ring }}" stroke-width="3"></circle>
+                              <circle cx="18" cy="18" r="15" fill="none" stroke="{{ stu.arc }}" stroke-width="3" stroke-dasharray="{{ stu.dash }}" stroke-linecap="round" transform="rotate(-90 18 18)"></circle>
+                              <sc-if value="{{ stu.hit }}" hint-placeholder-val="{{ false }}">
+                                <path d="M11 18.5l4.5 4.5 9.5-9.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                              </sc-if>
+                            </svg>
+                            <span style="font-size:10px;color:rgba(255,255,255,0.6);max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ stu.name }}</span>
+                            <span style="font-size:11px;font-weight:500;color:#FFFFFF">{{ stu.count }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:10px">
+                      <span style="font-size:12px;font-weight:500;color:rgba(255,255,255,0.8)">{{ m.rosterNHead }}</span>
+                      <div style="display:flex;flex-wrap:wrap;gap:8px 6px">
+                        <sc-for list="{{ m.rosterN }}" as="stu" hint-placeholder-count="0">
+                          <div style="display:flex;flex-direction:column;align-items:center;gap:2px;width:52px">
+                            <svg viewBox="0 0 36 36" style="width:30px;height:30px">
+                              <circle cx="18" cy="18" r="15" fill="{{ stu.fill }}" stroke="{{ stu.ring }}" stroke-width="3"></circle>
+                              <circle cx="18" cy="18" r="15" fill="none" stroke="{{ stu.arc }}" stroke-width="3" stroke-dasharray="{{ stu.dash }}" stroke-linecap="round" transform="rotate(-90 18 18)"></circle>
+                              <sc-if value="{{ stu.hit }}" hint-placeholder-val="{{ false }}">
+                                <path d="M11 18.5l4.5 4.5 9.5-9.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                              </sc-if>
+                            </svg>
+                            <span style="font-size:10px;color:rgba(255,255,255,0.6);max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ stu.name }}</span>
+                            <span style="font-size:11px;font-weight:500;color:#FFFFFF">{{ stu.count }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                    <div style="font-size:11px;color:rgba(255,255,255,0.45)">Ring = progress to 5 all-time practice exams · green = milestone hit. From the Jul 23 snapshot.</div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ m.volOpen }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;flex-direction:column;gap:16px;border-top:1px solid rgba(255,255,255,0.12);padding-top:12px">
+                    <div style="font-size:13px;font-weight:500;color:#FFFFFF">{{ m.volStat }}</div>
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <span style="font-size:12px;font-weight:500;color:rgba(255,255,255,0.8)">{{ m.volJHead }}</span>
+                      <div style="display:flex;flex-direction:column;gap:5px">
+                        <sc-for list="{{ m.volJ }}" as="vr" hint-placeholder-count="0">
+                          <div style="display:flex;align-items:center;gap:8px">
+                            <span style="width:118px;flex:0 0 auto;text-align:right;font-size:11px;color:rgba(255,255,255,0.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ vr.name }}</span>
+                            <div style="flex:1;background:rgba(255,255,255,0.06);border-radius:2px"><div style="{{ vr.barSt }}"></div></div>
+                            <span style="width:24px;flex:0 0 auto;font-size:11px;color:rgba(255,255,255,0.5)">{{ vr.count }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <span style="font-size:12px;font-weight:500;color:rgba(255,255,255,0.8)">{{ m.volNHead }}</span>
+                      <div style="display:flex;flex-direction:column;gap:5px">
+                        <sc-for list="{{ m.volN }}" as="vr" hint-placeholder-count="0">
+                          <div style="display:flex;align-items:center;gap:8px">
+                            <span style="width:118px;flex:0 0 auto;text-align:right;font-size:11px;color:rgba(255,255,255,0.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ vr.name }}</span>
+                            <div style="flex:1;background:rgba(255,255,255,0.06);border-radius:2px"><div style="{{ vr.barSt }}"></div></div>
+                            <span style="width:24px;flex:0 0 auto;font-size:11px;color:rgba(255,255,255,0.5)">{{ vr.count }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                    <div style="font-size:11px;color:rgba(255,255,255,0.45)">Exams since launch (Jul 20–23) · cinnabar = that group's top 3. Lower share = broader engagement — the club exists to move the quiet middle, not to feed the grinders.</div>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isNumbers }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:20px" data-screen-label="Numbers view">
+
+        <div style="border:1px solid rgba(255,255,255,0.28);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.55)">Pace waypoints · permits out of the 47-student arm</span>
+          <table style="width:100%;border-collapse:collapse">
+            <thead>
+              <tr>
+                <th style="text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5)">Review</th>
+                <th style="text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5)">Day</th>
+                <th style="text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5)">Target pace</th>
+                <th style="text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5)">Baseline pace</th>
+                <th style="text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5)">Actual</th>
+                <th style="text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5)">Δ vs target</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ waypoints }}" as="r" hint-placeholder-count="5">
+                <tr style="{{ r.trSt }}">
+                  <td style="padding:14px 12px;border-bottom:1px solid rgba(255,255,255,0.1);font-size:15px;color:#FFFFFF">{{ r.label }}</td>
+                  <td style="padding:14px 12px;border-bottom:1px solid rgba(255,255,255,0.1);font-size:14px;color:rgba(255,255,255,0.55)">{{ r.day }}</td>
+                  <td style="padding:14px 12px;border-bottom:1px solid rgba(255,255,255,0.1)"><span style="font-size:17px;font-weight:500;color:#FFFFFF">{{ r.t }}</span> <span style="font-size:12px;color:rgba(255,255,255,0.45)">{{ r.tSub }}</span></td>
+                  <td style="padding:14px 12px;border-bottom:1px solid rgba(255,255,255,0.1)"><span style="font-size:15px;color:rgba(255,255,255,0.65)">{{ r.b }}</span> <span style="font-size:12px;color:rgba(255,255,255,0.4)">{{ r.bSub }}</span></td>
+                  <td style="padding:14px 12px;border-bottom:1px solid rgba(255,255,255,0.1)"><span style="font-size:17px;font-weight:500;color:#D03A14">{{ r.a }}</span> <span style="font-size:12px;color:rgba(255,255,255,0.45)">{{ r.aSub }}</span></td>
+                  <td style="padding:14px 12px;border-bottom:1px solid rgba(255,255,255,0.1);font-size:15px"><span style="{{ r.deltaSt }}">{{ r.delta }}</span></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="border:1px solid rgba(255,255,255,0.28);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.55)">Leading metrics · weekly targets W1–W4</span>
+          <table style="width:100%;border-collapse:collapse">
+            <thead>
+              <tr>
+                <th style="text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5)">Metric</th>
+                <th style="text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5)">Baseline</th>
+                <th style="text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5)">W1 · W2 · W3 · W4</th>
+                <th style="text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5)">Latest actual</th>
+                <th style="text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5)">Δ vs week target</th>
+                <th style="text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5)">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ leadRows }}" as="r" hint-placeholder-count="7">
+                <tr>
+                  <td style="padding:14px 12px;border-bottom:1px solid rgba(255,255,255,0.1)">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                      <sc-if value="{{ r.star }}" hint-placeholder-val="{{ false }}">
+                        <svg viewBox="0 0 16 15" style="width:13px;height:12px;flex:0 0 auto"><path d="M8 0l2.4 4.9 5.4.8-3.9 3.8.9 5.4L8 12.3 3.2 14.9l.9-5.4L.2 5.7l5.4-.8z" fill="#D03A14"></path></svg>
+                      </sc-if>
+                      <span style="font-size:15px;font-weight:500;color:#FFFFFF">{{ r.name }}</span>
+                      <sc-if value="{{ r.hasFlag }}" hint-placeholder-val="{{ false }}">
+                        <span style="border:1px solid #D97706;background:rgba(217,119,6,0.22);color:#FFFFFF;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:500">{{ r.flag }}</span>
+                      </sc-if>
+                    </div>
+                  </td>
+                  <td style="padding:14px 12px;border-bottom:1px solid rgba(255,255,255,0.1);font-size:14px;color:rgba(255,255,255,0.6)">{{ r.baseline }}</td>
+                  <td style="padding:14px 12px;border-bottom:1px solid rgba(255,255,255,0.1)">
+                    <div style="display:flex;gap:12px;font-size:14px">
+                      <sc-for list="{{ r.targets }}" as="t2" hint-placeholder-count="4">
+                        <span style="{{ t2.st }}">{{ t2.t }}</span>
+                      </sc-for>
+                    </div>
+                  </td>
+                  <td style="padding:14px 12px;border-bottom:1px solid rgba(255,255,255,0.1);font-size:15px;font-weight:500;color:#FFFFFF">{{ r.latest }}</td>
+                  <td style="padding:14px 12px;border-bottom:1px solid rgba(255,255,255,0.1);font-size:14px"><span style="{{ r.deltaSt }}">{{ r.delta }}</span></td>
+                  <td style="padding:14px 12px;border-bottom:1px solid rgba(255,255,255,0.1)"><span style="{{ r.pillSt }}">{{ r.statusLabel }}</span></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,0.28);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.55)">Day over day · joiners (16) vs invited-only (31)</span>
+          <table style="width:100%;border-collapse:collapse">
+            <thead>
+              <tr>
+                <th rowspan="2" style="text-align:left;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5);vertical-align:bottom">Day</th>
+                <th colspan="3" style="text-align:left;padding:8px 12px;font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5)">Exams completed</th>
+                <th colspan="2" style="text-align:left;padding:8px 12px;font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5);border-left:1px solid rgba(255,255,255,0.12)">Exams / member</th>
+                <th colspan="2" style="text-align:left;padding:8px 12px;font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5);border-left:1px solid rgba(255,255,255,0.12)">Active (1+ exam)</th>
+                <th colspan="2" style="text-align:left;padding:8px 12px;font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.5);border-left:1px solid rgba(255,255,255,0.12)">Avg score</th>
+              </tr>
+              <tr>
+                <th style="text-align:left;padding:4px 12px 8px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;color:#D03A14">Joiners</th>
+                <th style="text-align:left;padding:4px 12px 8px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;color:rgba(255,255,255,0.5)">Invited</th>
+                <th style="text-align:left;padding:4px 12px 8px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;color:rgba(255,255,255,0.5)">Δ DoD (joiners)</th>
+                <th style="text-align:left;padding:4px 12px 8px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;color:#D03A14;border-left:1px solid rgba(255,255,255,0.12)">Joiners</th>
+                <th style="text-align:left;padding:4px 12px 8px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;color:rgba(255,255,255,0.5)">Invited</th>
+                <th style="text-align:left;padding:4px 12px 8px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;color:#D03A14;border-left:1px solid rgba(255,255,255,0.12)">Joiners</th>
+                <th style="text-align:left;padding:4px 12px 8px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;color:rgba(255,255,255,0.5)">Invited</th>
+                <th style="text-align:left;padding:4px 12px 8px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;color:#D03A14;border-left:1px solid rgba(255,255,255,0.12)">Joiners</th>
+                <th style="text-align:left;padding:4px 12px 8px;border-bottom:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:500;color:rgba(255,255,255,0.5)">Invited</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ dodRows }}" as="r" hint-placeholder-count="14">
+                <tr style="{{ r.trSt }}">
+                  <td style="padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:14px;color:#FFFFFF;white-space:nowrap">{{ r.day }}</td>
+                  <td style="padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:15px;font-weight:500;color:#D03A14">{{ r.jEx }}</td>
+                  <td style="padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:14px;color:rgba(255,255,255,0.65)">{{ r.nEx }}</td>
+                  <td style="padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:14px"><span style="{{ r.jDeltaSt }}">{{ r.jDelta }}</span></td>
+                  <td style="padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:14px;font-weight:500;color:#FFFFFF;border-left:1px solid rgba(255,255,255,0.08)">{{ r.jPm }}</td>
+                  <td style="padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:14px;color:rgba(255,255,255,0.65)">{{ r.nPm }}</td>
+                  <td style="padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:14px;font-weight:500;color:#FFFFFF;border-left:1px solid rgba(255,255,255,0.08)">{{ r.jAct }}</td>
+                  <td style="padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:14px;color:rgba(255,255,255,0.65)">{{ r.nAct }}</td>
+                  <td style="padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:14px;font-weight:500;color:#FFFFFF;border-left:1px solid rgba(255,255,255,0.08)">{{ r.jSc }}</td>
+                  <td style="padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:14px;color:rgba(255,255,255,0.65)">{{ r.nSc }}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+          <div style="font-size:12px;color:rgba(255,255,255,0.45)">Dimmed rows are pre-launch. Avg score is exam-weighted per day. Jul 23 is the export day and may be partial. Rebuilt from each timeseries drop.</div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isDotplot }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:12px" data-screen-label="Dot plot view">
+        <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.55)">Dot plot · every student, every day</span>
+        <iframe src="dotplot.html" title="Finishers Club dot plot" style="width:100%;height:calc(100vh - 140px);min-height:700px;border:1px solid rgba(255,255,255,0.28);border-radius:8px;background:#FDF9F5;display:block"></iframe>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ modalOpen }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeLog }}" style="position:fixed;inset:0;background:rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;z-index:50;padding:24px">
+        <div onClick="{{ stopProp }}" style="background:#1C110E;border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:24px;width:520px;max-width:100%;max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-weight:500;font-size:20px;color:#FFFFFF">Log actuals</span>
+            <span style="font-size:13px;color:rgba(255,255,255,0.55)">Leave a field blank to skip it. Values overwrite what was logged for that review.</span>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:500;color:rgba(255,255,255,0.65)">Review date
+            <select value="{{ formDate }}" onChange="{{ setFormDate }}" style="width:100%;box-sizing:border-box;background:#241715;border:1px solid rgba(255,255,255,0.25);border-radius:4px;padding:9px 10px;font-size:15px;font-family:inherit;color:#FFFFFF">
+              <sc-for list="{{ dateOptions }}" as="o" hint-placeholder-count="5">
+                <option value="{{ o.value }}">{{ o.label }}</option>
+              </sc-for>
+            </select>
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <sc-for list="{{ formFields }}" as="f" hint-placeholder-count="8">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:500;color:rgba(255,255,255,0.65)">{{ f.label }}
+                <input type="number" step="any" data-field="{{ f.id }}" value="{{ f.value }}" onChange="{{ setField }}" placeholder="{{ f.ph }}" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.25);border-radius:4px;padding:9px 10px;font-size:15px;font-family:inherit;color:#FFFFFF">
+              </label>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <button onClick="{{ resetAll }}" style="background:transparent;border:none;color:#B91C1C;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;padding:8px 0" style-hover="opacity:0.8">Reset all data</button>
+            <div style="flex:1"></div>
+            <button onClick="{{ closeLog }}" style="background:transparent;border:1px solid rgba(255,255,255,0.3);border-radius:4px;color:#FFFFFF;font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;padding:9px 16px" style-hover="border-color:rgba(255,255,255,0.5)">Cancel</button>
+            <button onClick="{{ saveLog }}" style="background:#FFFFFF;color:#110A09;border:none;border-radius:4px;padding:10px 18px;font-size:14px;font-weight:500;font-family:inherit;cursor:pointer" style-hover="background:rgba(255,255,255,0.85)">Save</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: { &quot;width&quot;: 1280, &quot;height&quot;: 900 },
+  &quot;armSize&quot;: { &quot;editor&quot;: &quot;int&quot;, &quot;default&quot;: 47, &quot;min&quot;: 10, &quot;max&quot;: 100, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Experiment&quot; },
+  &quot;targetPct&quot;: { &quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 55, &quot;min&quot;: 30, &quot;max&quot;: 70, &quot;step&quot;: 1, &quot;unit&quot;: &quot;%&quot;, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Experiment&quot; },
+  &quot;showBaseline&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Experiment&quot; }
+}">
+class Component extends DCLogic {
+  state = { view: 'graphs', actuals: {}, tip: null, openDef: null, modal: false, form: { date: '2026-07-24', vals: {} } };
+
+  componentDidMount() {
+    // Computed from permit-timeseries 14d + student snapshot, Jul 20-23 (16 joiners / 47 treatment)
+    // messages: hand-counted from WhatsApp transcript Jul 20-23 — students only (Brody = admin, Ron/"Bear" = host mentor, both excluded)
+    const SEED = { '2026-07-24': { permits: 0, exams: 1.68, milestone: 50.0, score: 77.6, top3: 66.2, messages: 20 } };
+    try {
+      const ls = JSON.parse(localStorage.getItem('convoy3-actuals') || '{}') || {};
+      const a = Object.assign({}, ls);
+      Object.keys(SEED).forEach(d => { a[d] = Object.assign({}, ls[d] || {}, SEED[d]); });
+      const v = localStorage.getItem('convoy3-view');
+      this.setState({ actuals: a, view: v === 'numbers' || v === 'dotplot' ? v : 'graphs' });
+    } catch (e) {}
+  }
+
+  cfg() {
+    if (this._cfg) return this._cfg;
+    const REVIEWS = [
+      { date: '2026-07-24', day: 4, w: 0, label: 'Fri Jul 24', wl: 'W1' },
+      { date: '2026-07-31', day: 11, w: 1, label: 'Fri Jul 31', wl: 'W2' },
+      { date: '2026-08-07', day: 18, w: 2, label: 'Fri Aug 7', wl: 'W3' },
+      { date: '2026-08-13', day: 24, w: 3, label: 'Wed Aug 13 · decision', wl: 'W4' },
+      { date: '2026-08-19', day: 30, w: 3, label: 'Wed Aug 19 · day 30, post-exit', wl: 'D30' }
+    ];
+    const METRICS = [
+      { id: 'exams', name: 'Exams / day per active member', star: true, baseline: 0.71, ramp: [0.9, 1.0, 1.0, 1.05], y0: 0, y1: 2.5, dp: 2,
+        def: 'Total practice exams completed by convoy joiners ÷ (active members × days in period). Active = 1+ exam in the period.' },
+      { id: 'milestone', name: '5-exam milestone rate', baseline: 57.1, ramp: [40, 60, 70, 75], y0: 0, y1: 90, pct: true,
+        def: '% of joiners with ≥ 5 total practice exams. Target ramps because it is cumulative.' },
+      { id: 'score', name: 'Avg exam score', baseline: 66, ramp: [68, 71, 73, 75], y0: 60, y1: 80, pct: true,
+        def: 'Mean score across all practice exams taken in the week.' },
+      { id: 'top3', name: 'Top-3 volume share', baseline: null, ramp: [40, 40, 40, 40], y0: 0, y1: 100, pct: true, inverted: true,
+        def: 'Exams by the 3 highest-volume members ÷ all exams. Above 40% means leaderboard farming, not broad engagement. Win = staying below the ceiling.' },
+      { id: 'messages', name: 'Student messages / week', baseline: 31.5, ramp: [35, 40, 40, 40], y0: 20, y1: 50, dp: 0,
+        def: 'Student-sent messages in the group chat per week. Excludes admin (Brody) and host mentor (Ron). Mid-week, the logged count-so-far is projected to a full-week pace at the same cadence.' },
+      { id: 'attendance', name: 'Virtual session attendance', baseline: 4.4, ramp: [15, 25, 32, 40], y0: 0, y1: 50, pct: true,
+        def: 'Virtual study hall attendance. Denominator = convoy members.' },
+      { id: 'rsvp', name: 'Virtual session RSVP', baseline: 6, ramp: [20, 35, 45, 50], y0: 0, y1: 60, pct: true,
+        def: 'Virtual study hall RSVPs. Denominator = convoy members.' }
+    ];
+    // Daily practice-exam counts by group, from permit-timeseries_14d_2026-07-23 (arm roster)
+    const GRP = {
+      days: ['7/10','7/11','7/12','7/13','7/14','7/15','7/16','7/17','7/18','7/19','7/20','7/21','7/22','7/23'],
+      joined: [0, 2, 13, 11, 15, 10, 6, 9, 2, 7, 16, 21, 25, 12],
+      not: [11, 10, 16, 11, 8, 13, 12, 18, 6, 7, 10, 10, 21, 2],
+      nJ: 16, nN: 31, launchIdx: 10, markIdx: 9
+    };
+    // Daily cumulative-since-launch actuals (Jul 19-23, joiners), from the timeseries export
+    const DAILY = {
+      exams: [2.29, 2.31, 2.3, 1.68],
+      milestone: [37.5, 43.8, 50, 50],
+      score: [80.1, 75.8, 78.1, 77.6],
+      top3: [68.8, 81.1, 74.2, 66.2]
+    };
+    // Day-over-day by group (arm roster), from permit-timeseries_14d_2026-07-23
+    const DOD = {
+      days: ['7/10','7/11','7/12','7/13','7/14','7/15','7/16','7/17','7/18','7/19','7/20','7/21','7/22','7/23'],
+      jEx: [0, 2, 13, 11, 15, 10, 6, 9, 2, 7, 16, 21, 25, 12],
+      jAct: [0, 1, 3, 4, 4, 4, 4, 4, 2, 3, 7, 5, 5, 6],
+      jSc: [null, 63, 74, 61, 69, 76, 63, 57, 86, 65, 80, 73, 81, 75],
+      nEx: [11, 10, 16, 11, 8, 13, 12, 18, 6, 7, 10, 10, 21, 2],
+      nAct: [3, 6, 5, 3, 3, 5, 5, 5, 2, 4, 5, 7, 6, 1],
+      nSc: [68, 63, 58, 75, 80, 72, 78, 82, 45, 64, 56, 71, 69, 87],
+      launchIdx: 10
+    };
+    // Per-student all-time practice exams (5-exam milestone roster), from the Jul 23 snapshot
+    const MROSTER = {
+      j: [{"n":"Ricardo","v":85},{"n":"Todd","v":38},{"n":"Jalal","v":17},{"n":"Oluwaseyi","v":16},{"n":"VANLEW","v":15},{"n":"kevin","v":15},{"n":"Kascha","v":8},{"n":"José","v":7},{"n":"Jermaine","v":3},{"n":"Ronald","v":3},{"n":"Omar","v":2},{"n":"Jose","v":1},{"n":"Keegan","v":1},{"n":"Shawn","v":1},{"n":"Josiah","v":0},{"n":"Daequan","v":0}],
+      n: [{"n":"Ricky","v":40},{"n":"wei","v":31},{"n":"dequavias","v":21},{"n":"Natale","v":14},{"n":"Samuel","v":14},{"n":"Andre","v":10},{"n":"Andre","v":9},{"n":"Stanley","v":7},{"n":"Thomas","v":7},{"n":"ALEXIS","v":5},{"n":"Paul","v":5},{"n":"jhonathan","v":5},{"n":"Anthony","v":3},{"n":"Carlito","v":3},{"n":"Justin","v":3},{"n":"joshua","v":3},{"n":"Christina","v":2},{"n":"Luis","v":2},{"n":"Paul","v":2},{"n":"Stefon","v":2},{"n":"Selassie","v":1},{"n":"Sharief","v":1},{"n":"Chelsea","v":0},{"n":"Crystal","v":0},{"n":"Keith","v":0},{"n":"Lamont","v":0},{"n":"Malcolm","v":0},{"n":"Orwin","v":0},{"n":"Stacey","v":0},{"n":"Wazhinska","v":0},{"n":"Yonathan","v":0}]
+    };
+    // Per-student exams since launch (Jul 19-23), for the top-3 volume view
+    const VROSTER = {
+      j: { act: [{"n":"Ricardo Arroyo","v":30},{"n":"Jalal Chavies","v":10},{"n":"VANLEW Kelley","v":9},{"n":"Kascha Pinnock","v":8},{"n":"Todd Brown","v":7},{"n":"José Luis Rodriguez","v":5},{"n":"Jose Fortuna","v":1},{"n":"Oluwaseyi Fasoye","v":1},{"n":"Omar Cintron","v":1},{"n":"Ronald Jones","v":1},{"n":"Shawn Blount","v":1}], zeros: 5 },
+      n: { act: [{"n":"Samuel Harrington","v":13},{"n":"Natale McAuley","v":8},{"n":"Andre Spence","v":7},{"n":"Ricky McCants","v":5},{"n":"Andre Prendigast","v":3},{"n":"Luis Paulino","v":2},{"n":"Anthony Wilson","v":1},{"n":"Stefon Clark","v":1},{"n":"dequavias lewis","v":1},{"n":"joshua mendez","v":1},{"n":"wei yan","v":1}], zeros: 20 }
+    };
+    this._cfg = { REVIEWS, METRICS, GRP, DAILY, DOD, MROSTER, VROSTER };
+    return this._cfg;
+  }
+
+  phi(z) {
+    const t = 1 / (1 + 0.2316419 * Math.abs(z));
+    const d = 0.3989423 * Math.exp(-z * z / 2);
+    const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return z > 0 ? 1 - p : p;
+  }
+  sCurve(d, fin) {
+    const lo = this.phi((0 - 18) / 6), hi = this.phi((30 - 18) / 6);
+    return fin * (this.phi((d - 18) / 6) - lo) / (hi - lo);
+  }
+  todayDay() { return Math.floor((Date.now() - new Date('2026-07-20T00:00:00').getTime()) / 864e5); }
+  currentWeek() { const d = this.todayDay(); for (const r of this.cfg().REVIEWS) if (d <= r.day) return Math.min(r.w, 3); return 3; }
+
+  fmtPct(v) { const s = v.toFixed(1); return (s.endsWith('.0') ? v.toFixed(0) : s) + '%'; }
+  fmtVal(m, v) {
+    if (v == null) return '—';
+    if (m.pct) return this.fmtPct(v);
+    return m.dp === 0 ? String(Math.round(v)) : v.toFixed(m.dp == null ? 1 : m.dp);
+  }
+
+  projMessages(rDay, v) {
+    const td = this.todayDay();
+    if (td >= rDay) return null;
+    const start = Math.max(rDay - 7, 0);
+    const el = Math.max(1, Math.min(td - start + 1, 7));
+    return v * 7 / el;
+  }
+
+  latest(id) {
+    const { REVIEWS } = this.cfg();
+    for (let i = REVIEWS.length - 1; i >= 0; i--) {
+      const r = REVIEWS[i];
+      const e = this.state.actuals[r.date];
+      if (e && e[id] != null) {
+        if (id === 'messages') {
+          const p = this.projMessages(r.day, e[id]);
+          if (p != null) return { val: p, w: r.w, wl: r.wl, proj: true, raw: e[id] };
+        }
+        return { val: e[id], w: r.w, wl: r.wl };
+      }
+    }
+    return null;
+  }
+
+  statusOf(m, la) {
+    if (!la) return { k: 'nodata', label: 'No data', t: null };
+    const t = m.ramp[Math.min(la.w, 3)];
+    let k;
+    if (m.inverted) k = la.val <= t ? 'on' : (la.val <= t / 0.7 ? 'behind' : 'off');
+    else { const r = la.val / t; k = r >= 0.95 ? 'on' : (r >= 0.7 ? 'behind' : 'off'); }
+    return { k, label: k === 'on' ? 'On pace' : k === 'behind' ? 'Behind' : 'Off track', t };
+  }
+
+  pillStyle(k, dim) {
+    const base = { display: 'inline-flex', alignItems: 'center', padding: '3px 9px', borderRadius: '4px', fontSize: '12px', fontWeight: 500, letterSpacing: '0.03em', whiteSpace: 'nowrap' };
+    const map = {
+      on: { border: '1px solid #1B6B4A', background: 'rgba(27,107,74,0.3)', color: '#FFFFFF' },
+      behind: { border: '1px solid #D97706', background: 'rgba(217,119,6,0.22)', color: '#FFFFFF' },
+      off: { border: '1px solid #B91C1C', background: 'rgba(185,28,28,0.28)', color: '#FFFFFF' },
+      nodata: { border: '1px solid rgba(255,255,255,0.25)', background: 'transparent', color: 'rgba(255,255,255,0.55)' }
+    };
+    const st = Object.assign(base, map[k]);
+    if (dim) { st.border = '1px solid rgba(255,255,255,0.15)'; st.background = 'transparent'; st.color = 'rgba(255,255,255,0.35)'; }
+    return st;
+  }
+
+  buildCard(m, dims) {
+    const { W, H, L, R, T, B } = dims;
+    const RD = [4, 11, 18, 24];
+    const xd = dd => L + (dd / 24) * (W - L - R);
+    const xw = i => xd(RD[i]);
+    const y = v => T + (1 - (v - m.y0) / (m.y1 - m.y0)) * (H - T - B);
+    let target;
+    if (m.inverted) {
+      target = 'M ' + L + ' ' + y(m.ramp[0]).toFixed(1) + ' L ' + (W - R) + ' ' + y(m.ramp[0]).toFixed(1);
+    } else {
+      target = 'M ' + L + ' ' + y(m.ramp[0]).toFixed(1) + ' L ' + xw(0).toFixed(1) + ' ' + y(m.ramp[0]).toFixed(1);
+      for (let i = 0; i < 3; i++) for (let s = 1; s <= 10; s++) {
+        const t = s / 10, tt = t * t * (3 - 2 * t);
+        target += ' L ' + (xw(i) + (xw(i + 1) - xw(i)) * t).toFixed(1) + ' ' + y(m.ramp[i] + (m.ramp[i + 1] - m.ramp[i]) * tt).toFixed(1);
+      }
+    }
+    const showBase = (this.props.showBaseline ?? true) && m.baseline != null;
+    let basePath = '';
+    if (showBase) {
+      const k = m.baseline / m.ramp[3];
+      const bramp = m.ramp.map(v => v * k);
+      const cl = v => Math.max(m.y0, Math.min(m.y1, v));
+      basePath = 'M ' + L + ' ' + y(cl(bramp[0])).toFixed(1) + ' L ' + xw(0).toFixed(1) + ' ' + y(cl(bramp[0])).toFixed(1);
+      for (let i = 0; i < 3; i++) for (let s = 1; s <= 10; s++) {
+        const t = s / 10, tt = t * t * (3 - 2 * t);
+        basePath += ' L ' + (xw(i) + (xw(i + 1) - xw(i)) * t).toFixed(1) + ' ' + y(cl(bramp[i] + (bramp[i + 1] - bramp[i]) * tt)).toFixed(1);
+      }
+    }
+    const daily = this.cfg().DAILY[m.id];
+    let actualPath = '';
+    const dots = [];
+    if (daily) {
+      let lastPt = null;
+      daily.forEach((v, i) => {
+        if (v == null) return;
+        lastPt = { cx: xd(i).toFixed(1), cy: y(Math.max(m.y0, Math.min(m.y1, v))).toFixed(1) };
+        actualPath += (actualPath ? ' L ' : 'M ') + lastPt.cx + ' ' + lastPt.cy;
+      });
+      if (lastPt) dots.push(lastPt);
+    } else {
+      this.cfg().REVIEWS.forEach(r => {
+        const e = this.state.actuals[r.date];
+        if (e && e[m.id] != null) {
+          let vv = e[m.id];
+          if (m.id === 'messages') { const p = this.projMessages(r.day, vv); if (p != null) vv = p; }
+          dots.push({ cx: xw(Math.min(r.w, 3)).toFixed(1), cy: y(Math.max(m.y0, Math.min(m.y1, vv))).toFixed(1) });
+        }
+      });
+    }
+    const wk = W < 400 ? ['W1', 'W2', 'W3', 'W4'] : ['W1 Jul 24', 'W2 Jul 31', 'W3 Aug 7', 'W4 Aug 13'];
+    const axisLabels = wk.map((t, i) => ({ x: (i === 3 ? W - R : xw(i)).toFixed(1), y: H - 5, anchor: i === 3 ? 'end' : 'middle', t }));
+    axisLabels.push({ x: L, y: H - 5, anchor: 'start', t: 'launch' });
+    axisLabels.push({ x: L - 7, y: T + 5, anchor: 'end', t: this.fmtVal(m, m.y1) });
+    axisLabels.push({ x: L - 7, y: H - B + 4, anchor: 'end', t: this.fmtVal(m, m.y0) });
+    const mkSw = css => Object.assign({ display: 'inline-block', flex: '0 0 auto' }, css);
+    const legend = [];
+    if (daily) legend.push({ t: 'Actual (daily)', sw: mkSw({ width: '16px', height: '0', borderTop: '3px solid #D03A14' }) });
+    else legend.push({ t: 'Actual (logged weekly)', sw: mkSw({ width: '9px', height: '9px', borderRadius: '9999px', background: '#D03A14' }) });
+    if (m.inverted) legend.push({ t: 'Ceiling · stay under ' + this.fmtVal(m, m.ramp[0]), sw: mkSw({ width: '16px', height: '0', borderTop: '2px dashed #B91C1C' }) });
+    else legend.push({ t: 'Weekly target', sw: mkSw({ width: '16px', height: '0', borderTop: '2px dashed #FFFFFF' }) });
+    if (showBase) legend.push({ t: 'Baseline ' + this.fmtVal(m, m.baseline), sw: mkSw({ width: '16px', height: '0', borderTop: '2px solid #FFFFFF' }) });
+    let rosterJ = [], rosterN = [], rosterJHead = '', rosterNHead = '';
+    if (m.id === 'milestone') {
+      const MR = this.cfg().MROSTER;
+      const C = 2 * Math.PI * 15;
+      const mkChip = s => {
+        const hit = s.v >= 5;
+        return {
+          name: s.n, count: String(s.v), hit,
+          fill: hit ? '#1B6B4A' : '#FFFFFF', ring: hit ? '#1B6B4A' : 'rgba(255,255,255,0.3)',
+          arc: hit ? 'none' : '#D03A14', dash: (Math.min(s.v, 5) / 5 * C).toFixed(1) + ' ' + C.toFixed(1)
+        };
+      };
+      rosterJ = MR.j.map(mkChip); rosterN = MR.n.map(mkChip);
+      const hj = MR.j.filter(s => s.v >= 5).length, hn = MR.n.filter(s => s.v >= 5).length;
+      rosterJHead = 'Joiners — ' + hj + ' of ' + MR.j.length + ' hit the milestone (' + Math.round(hj / MR.j.length * 100) + '%)';
+      rosterNHead = 'Invited-only — ' + hn + ' of ' + MR.n.length + ' (' + Math.round(hn / MR.n.length * 100) + '%)';
+    }
+    let volJ = [], volN = [], volJHead = '', volNHead = '', volStat = '';
+    if (m.id === 'top3') {
+      const VR = this.cfg().VROSTER;
+      const max = Math.max(VR.j.act[0].v, VR.n.act[0].v);
+      const mkBars = g => g.act.map((s, i) => ({
+        name: s.n, count: String(s.v),
+        barSt: { width: (s.v / max * 100).toFixed(1) + '%', height: '10px', borderRadius: '2px', background: i < 3 ? '#D03A14' : 'rgba(255,255,255,0.3)' }
+      }));
+      volJ = mkBars(VR.j); volN = mkBars(VR.n);
+      const sh = g => { const tot = g.act.reduce((a, s) => a + s.v, 0); return g.act.slice(0, 3).reduce((a, s) => a + s.v, 0) / tot * 100; };
+      const sJ = sh(VR.j), sN = sh(VR.n);
+      volJHead = 'Joiners — who carries the volume (+ ' + VR.j.zeros + ' with 0 exams)';
+      volNHead = 'Invited-only (+ ' + VR.n.zeros + ' with 0 exams)';
+      volStat = 'Top-3 share since launch: joiners ' + Math.round(sJ) + '% · ' + (sJ / sN).toFixed(1) + '× · invited-only ' + Math.round(sN) + '%';
+    }
+    const la = this.latest(m.id);
+    const st = this.statusOf(m, la);
+    const curW = this.currentWeek();
+    const axisText = React.createElement('g', null, axisLabels.map((al, i) =>
+      React.createElement('text', { key: i, x: al.x, y: al.y, textAnchor: al.anchor, fontSize: 10, fill: 'rgba(255,255,255,0.45)', fontFamily: 'PP Neue Montreal, sans-serif' }, al.t)));
+    return {
+      id: m.id, name: m.name, star: !!m.star, flag: m.flag || '', hasFlag: !!m.flag, axisText,
+      vb: '0 0 ' + W + ' ' + H, x1: L, x2: W - R, pb: H - B,
+      targetPath: target, targetColor: m.inverted ? '#B91C1C' : '#FFFFFF', targetDash: '6 5',
+      hasBase: showBase, basePath,
+      hasCeil: !!m.inverted, ceilX: L, ceilW: W - L - R, ceilY: T, ceilH: m.inverted ? (y(m.ramp[0]) - T).toFixed(1) : '0',
+      actualPath, legend,
+      dots, axisLabels,
+      valueText: la ? this.fmtVal(m, la.val) : '—',
+      valueSub: la ? (la.proj ? 'pace from ' + la.raw + ' msgs so far (' + la.wl + ')' : 'logged ' + la.wl) : 'no data yet',
+      targetNow: 'target ' + (m.inverted ? '≤ ' : '') + this.fmtVal(m, m.ramp[la ? Math.min(la.w, 3) : curW]) + ' (' + (la ? la.wl : 'W' + (curW + 1)) + ')',
+      statusLabel: st.label, pillSt: this.pillStyle(st.k),
+      def: m.def, defOpen: this.state.openDef === m.id,
+      rosterOpen: m.id === 'milestone' && this.state.openDef === m.id,
+      rosterJ, rosterN, rosterJHead, rosterNHead,
+      volOpen: m.id === 'top3' && this.state.openDef === m.id,
+      volJ, volN, volJHead, volNHead, volStat,
+      toggle: () => this.setState(s => ({ openDef: s.openDef === m.id ? null : m.id }))
+    };
+  }
+
+  valsFor(date) {
+    const e = this.state.actuals[date] || {}; const o = {};
+    Object.keys(e).forEach(k => { o[k] = String(e[k]); });
+    return o;
+  }
+
+  renderVals() {
+    const { REVIEWS, METRICS } = this.cfg();
+    const ARM = Number(this.props.armSize ?? 47) || 47;
+    const FIN = Number(this.props.targetPct ?? 55) || 55;
+    const showBase = this.props.showBaseline ?? true;
+    const S = this.state;
+    const td = this.todayDay();
+    const tdC = Math.max(0, Math.min(30, td));
+
+    const W = 960, H = 400, L = 52, R = 20, T = 20, B = 40, YMAX = 60;
+    const x = d => L + (d / 30) * (W - L - R);
+    const y = v => T + (1 - v / YMAX) * (H - T - B);
+    const curve = fin => { let p = ''; for (let d = 0; d <= 30.001; d += 0.5) p += (p ? ' L ' : 'M ') + x(Math.min(d, 30)).toFixed(1) + ' ' + y(this.sCurve(Math.min(d, 30), fin)).toFixed(1); return p; };
+    const heroTarget = curve(FIN);
+    const heroArea = heroTarget + ' L ' + (W - R) + ' ' + (H - B) + ' L ' + L + ' ' + (H - B) + ' Z';
+    const heroBase = showBase ? curve(21.7) : '';
+
+    const apts = [{ day: 0, pct: 0, cnt: 0 }];
+    REVIEWS.forEach(r => {
+      const e = S.actuals[r.date];
+      if (e && e.permits != null) apts.push({ day: r.day, pct: e.permits / ARM * 100, cnt: e.permits });
+    });
+    let heroActual = '';
+    apts.forEach((p, i) => { heroActual += (i ? ' L ' : 'M ') + x(p.day).toFixed(1) + ' ' + y(Math.min(p.pct, YMAX)).toFixed(1); });
+    const heroDots = apts.map(p => ({ cx: x(p.day).toFixed(1), cy: y(Math.min(p.pct, YMAX)).toFixed(1) }));
+    const heroY = []; for (let v = 0; v <= YMAX; v += 10) heroY.push({ y: y(v).toFixed(1) });
+    const svgText = (tx, ty, anchor, t, extra) => React.createElement('text', Object.assign({ key: tx + ':' + ty + ':' + t, x: tx, y: ty, textAnchor: anchor, fontSize: 12, fill: 'rgba(255,255,255,0.45)', fontFamily: 'PP Neue Montreal, sans-serif' }, extra || {}), t);
+    const heroLabelEls = [];
+    for (let v = 0; v <= YMAX; v += 10) heroLabelEls.push(svgText(44, +(y(v) + 4).toFixed(1), 'end', v + '%'));
+    for (let d = 0; d <= 30; d += 5) heroLabelEls.push(svgText(+x(d).toFixed(1), 382, 'middle', String(d)));
+    heroLabelEls.push(svgText(+(x(tdC) + 8).toFixed(1), 56, 'start', 'You are here · day ' + tdC, { fill: 'rgba(255,255,255,0.6)' }));
+    const heroLabels = React.createElement('g', null, heroLabelEls);
+
+    const G = this.cfg().GRP;
+    const GW = 960, GH = 300, GL = 52, GR = 20, GT = 24, GB = 40, GY = 1.6;
+    const gx = i => GL + i / (G.days.length - 1) * (GW - GL - GR);
+    const gy = v => GT + (1 - Math.min(v, GY) / GY) * (GH - GT - GB);
+    const gpath = arr => arr.map((v, i) => (i ? ' L ' : 'M ') + gx(i).toFixed(1) + ' ' + gy(v).toFixed(1)).join('');
+    const pcJ = G.joined.map(v => v / G.nJ);
+    const pcN = G.not.map(v => v / G.nN);
+    const pcA = G.joined.map((v, i) => (v + G.not[i]) / (G.nJ + G.nN));
+    const grpGrid = [];
+    const grpEls = [];
+    for (let v = 0; v <= GY + 0.001; v += 0.4) {
+      grpGrid.push({ y: gy(v).toFixed(1) });
+      grpEls.push(svgText(44, +(gy(v) + 4).toFixed(1), 'end', v.toFixed(1), { fontSize: 11 }));
+    }
+    G.days.forEach((d, i) => grpEls.push(svgText(+gx(i).toFixed(1), GH - 18, 'middle', d, { fontSize: 11 })));
+    grpEls.push(svgText(+(gx(G.markIdx) + 8).toFixed(1), GT + 14, 'start', 'Last day before launch · Jul 19', { fill: 'rgba(255,255,255,0.6)' }));
+    const grpLabels = React.createElement('g', null, grpEls);
+    const avgSince = arr => arr.slice(G.launchIdx).reduce((a, b) => a + b, 0) / (arr.length - G.launchIdx);
+    const rJ = avgSince(pcJ), rN = avgSince(pcN);
+    const grpBase = 0.71;
+
+    let tipShow = false, tipPos = {}, tipTitle = '', tipRows = [], tipX = '0';
+    if (S.tip) {
+      tipShow = true;
+      const dd = S.tip.day;
+      tipX = x(dd).toFixed(1);
+      const dt = new Date(2026, 6, 20 + dd);
+      tipTitle = 'Day ' + dd + ' · ' + dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const tp = this.sCurve(dd, FIN), bp = this.sCurve(dd, 21.7);
+      const dotSt = c => ({ width: '8px', height: '8px', borderRadius: '9999px', background: c, flex: '0 0 auto' });
+      tipRows = [
+        { swSt: dotSt('#FFFFFF'), label: 'Target', val: this.fmtPct(tp) + ' · ' + Math.round(tp * ARM / 100) + ' permits' },
+        { swSt: dotSt('rgba(255,255,255,0.45)'), label: 'Baseline', val: this.fmtPct(bp) + ' · ' + Math.round(bp * ARM / 100) }
+      ];
+      const ar = REVIEWS.find(r => r.day === dd);
+      const ae = ar && S.actuals[ar.date];
+      if (ae && ae.permits != null) tipRows.push({ swSt: dotSt('#D03A14'), label: 'Actual', val: this.fmtPct(ae.permits / ARM * 100) + ' · ' + ae.permits + ' permits' });
+      tipPos = { position: 'absolute', top: '18px', left: S.tip.left + '%', transform: S.tip.left > 58 ? 'translateX(-108%)' : 'translateX(14px)', pointerEvents: 'none', zIndex: 5 };
+    }
+
+    const nsDims = { W: 640, H: 175, L: 40, R: 12, T: 14, B: 26 };
+    const mDims = { W: 320, H: 160, L: 40, R: 10, T: 14, B: 26 };
+    const cards = METRICS.map((m, i) => this.buildCard(m, i === 0 ? nsDims : mDims));
+
+    let cOn = 0, cBehind = 0, cOff = 0;
+    METRICS.forEach(m => {
+      const k = this.statusOf(m, this.latest(m.id)).k;
+      if (k === 'on') cOn++; else if (k === 'behind') cBehind++; else if (k === 'off') cOff++;
+    });
+
+    const last = apts.length > 1 ? apts[apts.length - 1] : null;
+
+    const waypoints = REVIEWS.map(r => {
+      const tPct = this.sCurve(r.day, FIN), bPct = this.sCurve(r.day, 21.7);
+      const tN = Math.round(tPct * ARM / 100), bN = Math.round(bPct * ARM / 100);
+      const e = S.actuals[r.date];
+      const a = e && e.permits != null ? e.permits : null;
+      return {
+        label: r.label, day: r.day,
+        t: String(tN), tSub: this.fmtPct(tPct),
+        b: String(bN), bSub: this.fmtPct(bPct),
+        a: a == null ? '—' : String(a), aSub: a == null ? '' : this.fmtPct(a / ARM * 100),
+        delta: a == null ? '—' : (a - tN >= 0 ? '+' : '−') + Math.abs(a - tN),
+        deltaSt: { color: a == null ? 'rgba(255,255,255,0.4)' : a - tN >= 0 ? '#FFFFFF' : '#D97706', fontWeight: 500 },
+        trSt: r.day === 24 ? { background: 'rgba(185,28,28,0.07)' } : {}
+      };
+    });
+
+    const curW = this.currentWeek();
+    const leadRows = METRICS.map(m => {
+      const la = this.latest(m.id);
+      const st = this.statusOf(m, la);
+      const hiW = la ? Math.min(la.w, 3) : curW;
+      let delta = '—', deltaColor = 'rgba(255,255,255,0.4)';
+      if (la && st.t != null) {
+        const diff = la.val - st.t;
+        delta = (diff >= 0 ? '+' : '−') + this.fmtVal(m, Math.abs(diff)).replace('%', '') + (m.pct ? ' pp' : '');
+        deltaColor = st.k === 'on' ? '#FFFFFF' : st.k === 'behind' ? '#D97706' : '#B91C1C';
+      }
+      return {
+        name: m.name, star: !!m.star, hasFlag: !!m.flag, flag: m.flag || '',
+        baseline: m.baseline == null ? '—' : this.fmtVal(m, m.baseline),
+        targets: m.ramp.map((t, i) => ({
+          t: (m.inverted ? '≤' : '') + this.fmtVal(m, t),
+          st: { color: i === hiW ? '#FFFFFF' : 'rgba(255,255,255,0.45)', fontWeight: i === hiW ? 500 : 400 }
+        })),
+        latest: la ? this.fmtVal(m, la.val) + ' (' + la.wl + ')' : '—',
+        delta, deltaSt: { color: deltaColor, fontWeight: 500 },
+        statusLabel: st.label, pillSt: this.pillStyle(st.k)
+      };
+    });
+
+    const D = this.cfg().DOD;
+    const dodRows = D.days.map((d, i) => {
+      const pre = i < D.launchIdx;
+      const dd = i > 0 ? D.jEx[i] - D.jEx[i - 1] : null;
+      return {
+        day: d + (i === D.launchIdx ? ' · launch' : ''),
+        jEx: String(D.jEx[i]), nEx: String(D.nEx[i]),
+        jDelta: dd == null ? '—' : (dd >= 0 ? '+' : '−') + Math.abs(dd),
+        jDeltaSt: { color: dd == null ? 'rgba(255,255,255,0.4)' : dd >= 0 ? '#FFFFFF' : '#D97706', fontWeight: 500 },
+        jPm: (D.jEx[i] / 16).toFixed(2), nPm: (D.nEx[i] / 31).toFixed(2),
+        jAct: D.jAct[i] + ' / 16', nAct: D.nAct[i] + ' / 31',
+        jSc: D.jSc[i] == null ? '—' : D.jSc[i] + '%', nSc: D.nSc[i] == null ? '—' : D.nSc[i] + '%',
+        trSt: pre ? { opacity: 0.45 } : i === D.launchIdx ? { background: 'rgba(208,58,20,0.1)' } : {}
+      };
+    });
+    const fieldsDef = [
+      { id: 'permits', label: 'Permits earned (cumulative)', ph: 'e.g. 3' },
+      { id: 'exams', label: 'Exams / day per active member', ph: 'e.g. 0.92' },
+      { id: 'milestone', label: '5-exam milestone rate (%)', ph: 'e.g. 48' },
+      { id: 'score', label: 'Avg exam score (%)', ph: 'e.g. 69' },
+      { id: 'top3', label: 'Top-3 volume share (%)', ph: 'e.g. 32' },
+      { id: 'messages', label: 'Student messages (count so far)', ph: 'e.g. 37' },
+      { id: 'attendance', label: 'Session attendance (%)', ph: 'e.g. 14' },
+      { id: 'rsvp', label: 'Session RSVP (%)', ph: 'e.g. 22' }
+    ];
+    const formFields = fieldsDef.map(f => Object.assign({}, f, { value: S.form.vals[f.id] != null ? S.form.vals[f.id] : '' }));
+    const dateOptions = REVIEWS.map(r => ({ value: r.date, label: r.label + ' · day ' + r.day }));
+
+    const segBase = { padding: '8px 16px', fontSize: '14px', fontWeight: 500, fontFamily: 'inherit', border: 'none', cursor: 'pointer', borderRadius: '3px', background: 'transparent', color: 'rgba(255,255,255,0.7)' };
+    const segOn = Object.assign({}, segBase, { background: '#FFFFFF', color: '#110A09' });
+
+    return {
+      isGraphs: S.view === 'graphs', isNumbers: S.view === 'numbers', isDotplot: S.view === 'dotplot',
+      graphsBtnSt: S.view === 'graphs' ? segOn : segBase,
+      numbersBtnSt: S.view === 'numbers' ? segOn : segBase,
+      dotplotBtnSt: S.view === 'dotplot' ? segOn : segBase,
+      setGraphs: () => { this.setState({ view: 'graphs' }); try { localStorage.setItem('convoy3-view', 'graphs'); } catch (e) {} },
+      setNumbers: () => { this.setState({ view: 'numbers' }); try { localStorage.setItem('convoy3-view', 'numbers'); } catch (e) {} },
+      setDotplot: () => { this.setState({ view: 'dotplot' }); try { localStorage.setItem('convoy3-view', 'dotplot'); } catch (e) {} },
+      dayLabel: 'Day ' + tdC + ' of 30',
+      cOn, cBehind, cOff,
+      cOnSt: this.pillStyle('on', cOn === 0), cBehindSt: this.pillStyle('behind', cBehind === 0), cOffSt: this.pillStyle('off', cOff === 0),
+      finLabel: this.fmtPct(FIN),
+      heroNow: last ? last.cnt + ' permits · ' + this.fmtPct(last.pct) : '0 permits',
+      heroGoal: Math.round(FIN * ARM / 100) + ' permits · ' + this.fmtPct(FIN) + ' by day 30',
+      heroArea, heroTarget, heroBase, heroActual, heroDots, heroY, heroLabels,
+      killX: x(24).toFixed(1), killTx: (x(24) - 8).toFixed(1),
+      todayX: x(tdC).toFixed(1), todayTx: (x(tdC) + 8).toFixed(1),
+      todayLabel: 'You are here · day ' + tdC,
+      tipShow, tipPos, tipTitle, tipRows, tipX,
+      heroDefOpen: S.openDef === 'permit',
+      heroToggle: () => this.setState(s => ({ openDef: s.openDef === 'permit' ? null : 'permit' })),
+      heroMove: e => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const fx = (e.clientX - r.left) / r.width;
+        const d = Math.round((fx * 960 - 52) / (960 - 52 - 20) * 30);
+        if (d < 0 || d > 30) { if (this.state.tip) this.setState({ tip: null }); return; }
+        const cur = this.state.tip;
+        if (cur && cur.day === d && Math.abs(cur.left - fx * 100) < 0.5) return;
+        this.setState({ tip: { day: d, left: Math.round(fx * 1000) / 10 } });
+      },
+      heroLeave: () => this.setState({ tip: null }),
+      grpJoin: gpath(pcJ), grpNot: gpath(pcN), grpAll: gpath(pcA), grpGrid, grpLabels,
+      grpLaunchX: gx(G.markIdx).toFixed(1),
+      grpBaseY: gy(grpBase).toFixed(1),
+      grpBaseLabel: 'Baseline ' + grpBase.toFixed(2) + '',
+      grpRatio: (rJ / rN).toFixed(1) + '×',
+      grpRatioSub: 'since launch · ' + rJ.toFixed(2) + ' vs ' + rN.toFixed(2) + ' exams / member / day',
+      ns: cards[0], diagCards: cards.slice(1),
+      waypoints, leadRows, dodRows,
+      modalOpen: S.modal,
+      formDate: S.form.date, dateOptions, formFields,
+      openLog: () => {
+        const r = REVIEWS.find(r => r.day >= this.todayDay()) || REVIEWS[REVIEWS.length - 1];
+        this.setState({ modal: true, form: { date: r.date, vals: this.valsFor(r.date) } });
+      },
+      closeLog: () => this.setState({ modal: false }),
+      stopProp: e => e.stopPropagation(),
+      setFormDate: e => { const d = e.target.value; this.setState({ form: { date: d, vals: this.valsFor(d) } }); },
+      setField: e => {
+        const f = e.target.getAttribute('data-field'), v = e.target.value;
+        this.setState(s => { const vals = Object.assign({}, s.form.vals); vals[f] = v; return { form: { date: s.form.date, vals } }; });
+      },
+      saveLog: () => {
+        const { date, vals } = this.state.form;
+        const entry = {};
+        Object.keys(vals).forEach(k => { const v = String(vals[k]).trim(); if (v !== '' && !isNaN(parseFloat(v))) entry[k] = parseFloat(v); });
+        const actuals = Object.assign({}, this.state.actuals);
+        if (Object.keys(entry).length) actuals[date] = entry; else delete actuals[date];
+        this.setState({ actuals, modal: false, tip: null });
+        try { localStorage.setItem('convoy3-actuals', JSON.stringify(actuals)); } catch (e) {}
+      },
+      resetAll: () => {
+        if (!window.confirm('Clear all logged actuals? This cannot be undone.')) return;
+        try { localStorage.removeItem('convoy3-actuals'); } catch (e) {}
+        this.setState({ actuals: {}, modal: false });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

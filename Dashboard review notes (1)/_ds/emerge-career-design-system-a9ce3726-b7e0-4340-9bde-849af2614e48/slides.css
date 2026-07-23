@@ -1,0 +1,594 @@
+/* ==========================================================================
+   Emerge Career — Slides
+   --------------------------------------------------------------------------
+   The presentation register. One identity, dialed up for the room.
+
+   - DARK by default. Warm near-black paper (#140B08), warm white ink.
+   - PP Fragment Glare (Light) carries every display moment — titles, stats,
+     quotes. PP Neue Montreal stays the body/label voice.
+   - Type runs LARGE. Slides are read from across a room, not a phone.
+   - One focus per slide. Spend cinnabar once. Black, white, cinnabar —
+     semantic colors are the exception, not the palette.
+   - No motion, no cartoon icons. The type and the numbers do the work.
+
+   Imported by colors_and_type.css. Everything here is additive; it never
+   redefines a base --ec-* token.
+   ========================================================================== */
+
+/* ---------- PP Fragment Glare — FORMAL display / accent ----------
+   PP Fragment "Glare" Light is the brand's formal display cut. It carries
+   every display moment — titles, section indices, stats, pull quotes, card
+   headlines — and the expressive signer's name on a testimonial. A single
+   fine-lined optical weight; the light display look is intentional. Served
+   woff2 → woff → ttf → otf, declared across the 300–800 range so heavier
+   display sizes resolve to the real face rather than a synthesized bold.
+   "PP Fragment" and "PP Fragment Glare" are aliases for the same face so
+   existing tokens and markup keep resolving. */
+@font-face {
+  font-family: "PP Fragment";
+  src: url("fonts/PPFragment-GlareLight.woff2") format("woff2"),
+       url("fonts/PPFragment-GlareLight.woff") format("woff"),
+       url("fonts/PPFragment-GlareLight.ttf") format("truetype"),
+       url("fonts/PPFragment-GlareLight.otf") format("opentype");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "PP Fragment Glare";
+  src: url("fonts/PPFragment-GlareLight.woff2") format("woff2"),
+       url("fonts/PPFragment-GlareLight.woff") format("woff"),
+       url("fonts/PPFragment-GlareLight.ttf") format("truetype"),
+       url("fonts/PPFragment-GlareLight.otf") format("opentype");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "PP Fragment Sans";
+  src: url("fonts/PPFragment-SansRegular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- PP Neue Montreal — FORMAL slide body / labels ----------
+   The grotesque that carries body copy, leads, captions and table data on
+   slides. Formal cuts: Book (400) and Medium (500), served woff2 → woff →
+   ttf. Bold (700) + Italic retained from the wider family for emphasis. */
+@font-face {
+  font-family: "PP Neue Montreal";
+  src: url("fonts/PPNeueMontreal-Book.woff2") format("woff2"),
+       url("fonts/PPNeueMontreal-Book.woff") format("woff"),
+       url("fonts/PPNeueMontreal-Book.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "PP Neue Montreal";
+  src: url("fonts/PPNeueMontreal-Medium.woff2") format("woff2"),
+       url("fonts/PPNeueMontreal-Medium.woff") format("woff"),
+       url("fonts/PPNeueMontreal-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "PP Neue Montreal";
+  src: url("fonts/PPNeueMontreal-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "PP Neue Montreal";
+  src: url("fonts/PPNeueMontreal-Italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   Slide tokens
+   ========================================================================== */
+:root {
+  /* ---------- Dark slide surface (default register) ---------- */
+  --ec-slide-bg: #110a09;              /* warm near-black paper */
+  --ec-slide-bg-2: #1c110c;            /* raised panel / split fill */
+  --ec-slide-ink: #f6f1ea;             /* warm white — titles, stats */
+  --ec-slide-ink-2: #c6bcae;           /* body / lead paragraphs */
+  --ec-slide-ink-3: #8c8073;           /* meta, footer, captions */
+  --ec-slide-line: rgba(246, 241, 234, 0.14);        /* hairline */
+  --ec-slide-line-strong: rgba(246, 241, 234, 0.26); /* divider */
+  --ec-slide-surface: rgba(246, 241, 234, 0.035);    /* card fill */
+  --ec-slide-card-line: rgba(246, 241, 234, 0.12);   /* card border */
+
+  /* ---------- Type families ---------- */
+  --ec-font-slide-display: "PP Fragment", Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --ec-font-slide-accent: "PP Fragment Glare", "PP Fragment", Georgia, serif;
+  --ec-font-slide-body: "PP Neue Montreal", "Noto Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Figure accent — muted mauve-brown for data marks (bars, nodes, segments),
+     on a dark warm-brown figure background. Calmer than cinnabar; cinnabar
+     stays reserved for the one key brand moment. */
+  --ec-slide-figure: #9c7572;
+  --ec-slide-figure-bg: #2c1f1d;
+
+  /* ---------- Slide type scale (read from across a room) ---------- */
+  --ec-slide-fs-cover: 92px;      /* cover title */
+  --ec-slide-fs-title: 56px;      /* slide title */
+  --ec-slide-fs-title-sm: 40px;   /* dense slide title */
+  --ec-slide-fs-card: 46px;       /* card headline (Recruit/Train/Place) */
+  --ec-slide-fs-stat: 132px;      /* hero stat number */
+  --ec-slide-fs-stat-sm: 84px;    /* stat row number */
+  --ec-slide-fs-quote: 44px;      /* pull quote */
+  --ec-slide-fs-lead: 26px;       /* lead paragraph */
+  --ec-slide-fs-body: 23px;       /* body / card copy */
+  --ec-slide-fs-eyebrow: 23px;    /* section eyebrow */
+  --ec-slide-fs-meta: 16px;       /* footer, labels */
+
+  /* ---------- Slide geometry ---------- */
+  --ec-slide-pad-x: 96px;
+  --ec-slide-pad-y: 72px;
+}
+
+/* ==========================================================================
+   The canvas
+   Every slide is a 1920×1080 frame. Drop it inside <deck-stage> and it scales.
+   ========================================================================== */
+.ec-slide {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  box-sizing: border-box;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--ec-slide-bg);
+  color: var(--ec-slide-ink);
+  font-family: var(--ec-font-slide-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Optional light register — user opt-in, not the default.
+   Deck-wide: data-ec-theme="light" on the <deck-stage>.
+   Per-slide: data-ec-theme="light" on a single <section class="ec-slide">.
+   Scoped under [data-*] so the re-mapped values stay theme overrides, not
+   new tokens. */
+[data-ec-theme="light"] .ec-slide,
+.ec-slide[data-ec-theme="light"] {
+  --ec-slide-bg: var(--ec-paper);
+  --ec-slide-bg-2: var(--ec-cream);
+  --ec-slide-ink: var(--ec-ink);
+  --ec-slide-ink-2: var(--ec-ink-2);
+  --ec-slide-ink-3: var(--ec-ink-3);
+  --ec-slide-line: var(--ec-line);
+  --ec-slide-line-strong: var(--ec-line-strong);
+  --ec-slide-surface: #ffffff;
+  --ec-slide-card-line: var(--ec-line);
+}
+
+/* Deck-wide toggle for the decorative arc: data-ec-arc="off" on <deck-stage>. */
+[data-ec-arc="off"] .ec-slide-arc { display: none; }
+
+/* Full-bleed cinnabar cover register (the "hero bold" slide):
+   data-ec-theme="cinnabar" on a single <section class="ec-slide">. */
+.ec-slide[data-ec-theme="cinnabar"] {
+  --ec-slide-ink: #ffffff;
+  --ec-slide-ink-2: rgba(255, 255, 255, 0.92);
+  --ec-slide-ink-3: rgba(255, 255, 255, 0.72);
+  --ec-slide-line: rgba(255, 255, 255, 0.22);
+  --ec-slide-line-strong: rgba(255, 255, 255, 0.32);
+  background: var(--ec-bg-cinnabar-gradient);
+  color: #ffffff;
+}
+
+/* ---------- Signature arc ----------
+   The wave-mark abstracted into a single hairline sweep. Purely atmospheric,
+   never load-bearing. Drop one <div class="ec-slide-arc"> per slide, max. */
+.ec-slide-arc {
+  position: absolute;
+  z-index: 0;
+  width: 1700px;
+  height: 1700px;
+  right: -540px;
+  bottom: -1180px;
+  border-radius: 50%;
+  border: 1px solid var(--ec-cinnabar);
+  opacity: 0.28;
+  pointer-events: none;
+}
+.ec-slide-arc.ec-slide-arc--left {
+  right: auto;
+  left: -560px;
+  bottom: -1160px;
+}
+.ec-slide-arc.ec-slide-arc--vertical {
+  width: 2200px;
+  height: 2200px;
+  right: -1500px;
+  bottom: -560px;
+  top: auto;
+}
+
+/* Keep real content above the arc. All slide regions are positioned already,
+   so a z-index alone lifts them — do NOT set position here or it clobbers the
+   absolute layout of the body/footer/chrome. */
+.ec-slide > *:not(.ec-slide-arc) { z-index: 1; }
+
+/* ==========================================================================
+   Chrome — eyebrow row + footer
+   ========================================================================== */
+.ec-slide__chrome-top {
+  position: absolute;
+  left: var(--ec-slide-pad-x);
+  right: var(--ec-slide-pad-x);
+  top: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ec-slide__chrome-top .ec-slide__brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ec-slide__chrome-top .ec-slide__brand img { height: 30px; display: block; }
+
+.ec-slide__footer {
+  position: absolute;
+  left: var(--ec-slide-pad-x);
+  right: var(--ec-slide-pad-x);
+  bottom: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ec-slide-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ec-slide__footer img.ec-slide__mark { height: 26px; display: block; }
+.ec-slide__footer .ec-slide__meta {
+  font-family: var(--ec-font-slide-body);
+  font-size: var(--ec-slide-fs-meta);
+  letter-spacing: 0.04em;
+  color: var(--ec-slide-ink-3);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Body area: sits inside the horizontal margin, clear of chrome + footer. */
+.ec-slide__body {
+  position: absolute;
+  left: var(--ec-slide-pad-x);
+  right: var(--ec-slide-pad-x);
+  top: 150px;
+  bottom: 132px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   Type
+   ========================================================================== */
+.ec-slide-eyebrow {
+  font-family: var(--ec-font-slide-display);
+  font-weight: 400;
+  font-size: var(--ec-slide-fs-eyebrow);
+  line-height: 1;
+  color: var(--ec-cinnabar);
+  margin: 0;
+}
+.ec-slide-title {
+  font-family: var(--ec-font-slide-display);
+  font-weight: 400;
+  font-size: var(--ec-slide-fs-title);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--ec-slide-ink);
+  margin: 0;
+  text-wrap: balance;
+}
+.ec-slide-title--cover {
+  font-size: var(--ec-slide-fs-cover);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+.ec-slide-title--sm { font-size: var(--ec-slide-fs-title-sm); }
+
+.ec-slide-lead {
+  font-family: var(--ec-font-slide-body);
+  font-weight: 400;
+  font-size: var(--ec-slide-fs-lead);
+  line-height: 1.55;
+  color: var(--ec-slide-ink-2);
+  margin: 0;
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+.ec-slide-body {
+  font-family: var(--ec-font-slide-body);
+  font-weight: 400;
+  font-size: var(--ec-slide-fs-body);
+  line-height: 1.55;
+  color: var(--ec-slide-ink-2);
+  margin: 0;
+  text-wrap: pretty;
+}
+.ec-slide-rule { height: 1px; background: var(--ec-slide-line); border: 0; margin: 0; }
+
+/* Section-divider giant index number. */
+.ec-slide-section-index {
+  font-family: var(--ec-font-slide-display);
+  font-weight: 300;
+  font-size: 200px;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--ec-cinnabar);
+  margin: 0;
+}
+
+/* ==========================================================================
+   Stats
+   ========================================================================== */
+.ec-stat-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+.ec-stat {
+  flex: 1;
+  padding: 0 40px;
+  border-left: 1px solid var(--ec-slide-line);
+}
+.ec-stat:first-child { padding-left: 0; border-left: 0; }
+.ec-stat__value {
+  font-family: var(--ec-font-slide-display);
+  font-weight: 400;
+  font-size: var(--ec-slide-fs-stat-sm);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ec-slide-ink);
+  margin: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.ec-stat__value--hero { font-size: var(--ec-slide-fs-stat); }
+.ec-stat__label {
+  font-family: var(--ec-font-slide-body);
+  font-size: var(--ec-slide-fs-body);
+  line-height: 1.4;
+  color: var(--ec-slide-ink-3);
+  margin: 18px 0 0;
+  max-width: 20ch;
+}
+
+/* ==========================================================================
+   Number badge (the 01 / 02 / 03 chip)
+   ========================================================================== */
+.ec-num-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  background: var(--ec-cinnabar);
+  color: #fff;
+  font-family: var(--ec-font-slide-body);
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+}
+
+/* ==========================================================================
+   Cards (The Model, feature columns)
+   ========================================================================== */
+.ec-slide-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+.ec-slide-card {
+  background: var(--ec-slide-surface);
+  border: 1px solid var(--ec-slide-card-line);
+  border-radius: 10px;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.ec-slide-card__title {
+  font-family: var(--ec-font-slide-display);
+  font-weight: 400;
+  font-size: var(--ec-slide-fs-card);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ec-slide-ink);
+  margin: 0;
+}
+.ec-slide-card__body {
+  font-family: var(--ec-font-slide-body);
+  font-size: var(--ec-slide-fs-body);
+  line-height: 1.5;
+  color: var(--ec-slide-ink-2);
+  margin: 0;
+}
+
+/* ==========================================================================
+   KPI table
+   ========================================================================== */
+.ec-slide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--ec-font-slide-body);
+}
+.ec-slide-table th {
+  text-align: left;
+  font-weight: 600;
+  font-size: var(--ec-slide-fs-body);
+  color: var(--ec-slide-ink-3);
+  padding: 0 24px 22px 0;
+  border-bottom: 1px solid var(--ec-slide-line-strong);
+}
+.ec-slide-table td {
+  font-size: 24px;
+  color: var(--ec-slide-ink);
+  padding: 26px 24px 26px 0;
+  border-bottom: 1px solid var(--ec-slide-line);
+  vertical-align: middle;
+}
+.ec-slide-table td.ec-slide-table__metric { color: var(--ec-slide-ink-2); }
+
+/* Status pills — deep, muted semantic fills with light hue-tinted text and a
+   low radius (matches the system's flat, tight corners). Used sparingly:
+   one signal per row, never two saturated colors competing for focus. */
+.ec-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 16px;
+  border-radius: 6px;
+  font-family: var(--ec-font-slide-body);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  background: rgba(246, 241, 234, 0.10);
+  color: var(--ec-slide-ink-2);
+}
+.ec-status--positive { background: #165318; color: #a9c9ad; }
+.ec-status--progress { background: #8f5312; color: #e2cfb9; }
+.ec-status--neutral  { background: #3f2e2c; color: #d7c9c6; }
+.ec-status--alert    { background: #8a1513; color: #e3b4b1; }
+
+/* ==========================================================================
+   Testimonial / quote
+   ========================================================================== */
+.ec-slide-name {
+  font-family: var(--ec-font-slide-accent);
+  font-weight: 400;
+  font-size: 42px;
+  line-height: 1;
+  color: var(--ec-cinnabar);
+  margin: 0;
+}
+.ec-slide-quote {
+  font-family: var(--ec-font-slide-display);
+  font-weight: 400;
+  font-size: var(--ec-slide-fs-quote);
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  color: var(--ec-slide-ink);
+  margin: 0;
+  text-wrap: pretty;
+}
+.ec-slide-quote--lg { font-size: 60px; line-height: 1.16; }
+.ec-slide-quote .ec-q { color: var(--ec-cinnabar); }
+
+.ec-slide-attrib {
+  font-family: var(--ec-font-slide-body);
+  font-size: var(--ec-slide-fs-body);
+  color: var(--ec-slide-ink-3);
+  margin: 0;
+}
+
+/* Image placeholder — documentary photography goes here, dropped in later. */
+.ec-slide-photo {
+  position: relative;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(246, 241, 234, 0.04) 0 12px,
+      rgba(246, 241, 234, 0.07) 12px 24px
+    ),
+    var(--ec-slide-bg-2);
+  border: 1px solid var(--ec-slide-card-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ec-slide-photo::after {
+  content: attr(data-label);
+  font-family: var(--ec-font-mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--ec-slide-ink-3);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   Figures — timeline, distribution, segmented bar, bar chart
+   Built from tokens, monochrome + cinnabar. One figure, one story per slide;
+   keep the surrounding slide quiet so the shape reads instantly.
+   ========================================================================== */
+
+/* Phase timeline — a horizontal process (sign-up → training → placement). */
+.ec-phases {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  column-gap: 48px;
+}
+.ec-phase { position: relative; padding-top: 44px; }
+.ec-phase::before {
+  content: "";
+  position: absolute;
+  top: 6px; left: 0; right: -48px;
+  height: 2px;
+  background: var(--ec-slide-line);
+}
+.ec-phase:last-child::before { display: none; }
+.ec-phase__node {
+  position: absolute;
+  top: 0; left: 0;
+  width: 14px; height: 14px;
+  border-radius: 999px;
+  background: var(--ec-slide-figure);
+}
+.ec-phase__dur {
+  font-family: var(--ec-font-slide-body);
+  font-size: 16px; font-weight: 500;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--ec-slide-figure);
+  margin: 0 0 12px;
+}
+.ec-phase__title {
+  font-family: var(--ec-font-slide-display);
+  font-weight: 400; font-size: 34px; line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--ec-slide-ink);
+  margin: 0 0 20px;
+}
+.ec-phase__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.ec-phase__list li { font-family: var(--ec-font-slide-body); font-size: 19px; color: var(--ec-slide-ink-2); }
+
+/* Distribution / spread track — median, percentiles, tail on one axis. */
+.ec-spread { position: relative; height: 8px; border-radius: 999px; background: var(--ec-slide-figure-bg); }
+.ec-spread__fill { position: absolute; top: 0; left: 0; height: 100%; border-radius: 999px; background: var(--ec-slide-figure); }
+.ec-spread__mark {
+  position: absolute; top: 50%;
+  width: 13px; height: 13px; border-radius: 999px;
+  background: var(--ec-slide-ink);
+  border: 3px solid var(--ec-slide-bg);
+  transform: translate(-50%, -50%);
+}
+
+/* Segmented bar — one stacked bar that splits a total into parts. */
+.ec-segbar { display: flex; width: 100%; height: 62px; border-radius: 6px; overflow: hidden; }
+.ec-segbar__seg {
+  display: flex; align-items: center; padding: 0 18px;
+  font-family: var(--ec-font-slide-body); font-size: 20px; font-weight: 500;
+  color: #fff; min-width: 0;
+}
+.ec-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.ec-legend li { display: flex; align-items: baseline; gap: 14px; font-family: var(--ec-font-slide-body); font-size: 19px; color: var(--ec-slide-ink-2); }
+.ec-legend__sw { width: 14px; height: 14px; border-radius: 3px; flex: 0 0 auto; position: relative; top: 3px; }
+.ec-legend__val { font-family: var(--ec-font-slide-display); font-size: 22px; color: var(--ec-slide-ink); min-width: 40px; }
+
+/* Vertical bar chart — a simple magnitude-over-time shape. */
+.ec-barchart { display: flex; align-items: flex-end; gap: 28px; height: 100%; }
+.ec-barchart__col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; height: 100%; }
+.ec-barchart__bar { width: 100%; border-radius: 4px 4px 0 0; background: var(--ec-slide-figure); }
+.ec-barchart__bar.is-muted { background: var(--ec-slide-figure-bg); }
+.ec-barchart__val { font-family: var(--ec-font-slide-display); font-size: 22px; color: var(--ec-slide-ink); }
+.ec-barchart__label { font-family: var(--ec-font-slide-body); font-size: 16px; color: var(--ec-slide-ink-3); }

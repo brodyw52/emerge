@@ -1,0 +1,343 @@
+/* ==========================================================================
+   Emerge Career — Colors & Type
+   --------------------------------------------------------------------------
+   Faithful to the codebase design.md (React + MUI; tokens map to src/theme.ts).
+
+   One system, two themes:
+     - Student (light)      — DEFAULT. White paper, cinnabar CTAs, generous type.
+     - Government / Admin    — near-black + white only. No brown, no cinnabar CTA.
+
+   Typefaces (the only two — never introduce a third):
+     Display  — PP Fragment (Glare Light, weight 300 ONLY). Headlines only.
+                Never for body, labels, buttons, UI. Never a heavier weight
+                (only 300 is licensed — anything else faux-synthesizes).
+     Body/UI  — PP Neue Montreal (Book 400, Medium 500). Everything else.
+
+   @font-face for both families lives in slides.css (imported below), so the
+   faces are already in the closure; the tokens here just point at them.
+
+   No shadows anywhere in the product — hierarchy comes from borders, surface
+   color and spacing. Shadow tokens are kept as `none` so any legacy reference
+   renders flat.
+   ========================================================================== */
+
+/* Slides register — dark presentation theme (PP Fragment + PP Neue Montreal).
+   Kept in its own file; imported here so its tokens + @font-face join the
+   system closure. */
+@import "slides.css";
+
+/* ==========================================================================
+   Tokens
+   ========================================================================== */
+:root {
+  /* ---------- Shared palette (design.md) ---------- */
+  --ec-cinnabar: #d03a14;      /* primary action color, both themes */
+  --ec-brown: #432d2b;         /* elevated surface, card backgrounds */
+  --ec-near-black: #110a09;    /* student text · government background */
+  --ec-white: #ffffff;         /* student background · government text */
+  --ec-momentum: #1b6b4a;      /* progress indicators, forward movement */
+  --ec-input-chrome: #5c5450;  /* input label + focus border (student) */
+
+  /* Shared neutral text + hairline */
+  --ec-text-secondary: #6b7280; /* secondary text (student) */
+  --ec-border: #e5e7eb;         /* border / hairline (student) */
+
+  /* ---------- Semantic ---------- */
+  --ec-error: #b91c1c;    --ec-error-light: #fef2f2;   /* cool true-red, distinct from cinnabar */
+  --ec-success: #1b6b4a;  --ec-success-light: #f0fdf4; /* same value as momentum */
+  --ec-warning: #d97706;  --ec-warning-light: #fffbeb;
+  --ec-info: #1d4ed8;     --ec-info-light: #eff6ff;
+
+  /* ---------- Typefaces (the only two) ---------- */
+  --ec-font-display: "PP Fragment Glare", "PP Fragment", Georgia, ui-serif, serif;
+  --ec-font-body: "PP Neue Montreal", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* Mono is not a brand face — used only for spec/token readouts in these previews. */
+  --ec-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* ---------- Type scale (px — matches design.md) ---------- */
+  --ec-fs-display: 48px;     /* PP Fragment 300 / 1.1  — hero headlines */
+  --ec-fs-h1: 36px;          /* PP Fragment 300 / 1.15 — page titles */
+  --ec-fs-h2: 28px;          /* PP Fragment 300 / 1.2  — section headers */
+  --ec-fs-h3: 24px;          /* PP Neue Montreal 500 / 1.3 — sub-section headings */
+  --ec-fs-card-title: 20px;  /* PP Neue Montreal 500 / 1.3 — card headers */
+  --ec-fs-body-lg: 18px;     /* PP Neue Montreal 400 / 1.5 — lead paragraphs */
+  --ec-fs-body: 16px;        /* PP Neue Montreal 400 / 1.5 — default body */
+  --ec-fs-body-sm: 14px;     /* PP Neue Montreal 400 / 1.5 — captions, helper */
+  --ec-fs-label: 14px;       /* PP Neue Montreal 500 / 1.3 — form labels, button text */
+  --ec-fs-overline: 12px;    /* PP Neue Montreal 500 / 1.4 — tags, metadata, all-caps OK */
+
+  /* ---------- Border radius (low = institutional, grounded) ---------- */
+  --ec-radius-button: 4px;   /* all buttons */
+  --ec-radius-card: 8px;     /* cards, modals, containers */
+  --ec-radius-input: 4px;    /* inputs, selects, dropdowns */
+  --ec-radius-chip: 4px;     /* tags, status badges */
+  --ec-radius-full: 9999px;  /* avatars, circular only */
+
+  /* ---------- Spacing (8px base) ---------- */
+  --ec-space-xs: 4px;   /* tight gaps — icon-to-label, inline */
+  --ec-space-sm: 8px;   /* default inner padding, compact gaps */
+  --ec-space-md: 16px;  /* standard component padding, form gaps */
+  --ec-space-lg: 24px;  /* card padding, section gaps */
+  --ec-space-xl: 32px;  /* section separation */
+  --ec-space-2xl: 48px; /* major section breaks */
+  --ec-space-3xl: 64px; /* page-level vertical rhythm */
+
+  /* ---------- No shadows. Tokens kept = none for legacy references. ---------- */
+  --ec-shadow-0: none;
+  --ec-shadow-1: none;
+  --ec-shadow-2: none;
+  --ec-shadow-3: none;
+  --ec-shadow-inset: none;
+
+  /* ---------- Motion (patterns TBD in design.md; kept minimal) ---------- */
+  --ec-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);   /* @kind other */
+  --ec-ease-in-out: cubic-bezier(0.5, 0, 0.3, 1);  /* @kind other */
+  --ec-dur-fast: 120ms; /* @kind other */
+  --ec-dur: 200ms;      /* @kind other */
+  --ec-dur-slow: 320ms; /* @kind other */
+
+  /* Cinnabar cover gradient — deck/slide hero register only, not a product surface. */
+  --ec-bg-cinnabar-gradient: linear-gradient(135deg, #d03a14 0%, #e4572e 100%);
+
+  /* ======================================================================
+     Semantic role tokens — Student (light) theme, DEFAULT.
+     Reference these in components so a theme swap flows automatically.
+     ====================================================================== */
+  --ec-bg: var(--ec-white);              /* page background */
+  --ec-surface: var(--ec-white);         /* card surface */
+  --ec-surface-elevated: var(--ec-brown);/* elevated card */
+  --ec-text: var(--ec-near-black);       /* primary text */
+  --ec-text-2: var(--ec-text-secondary); /* secondary text */
+  --ec-text-on-elevated: var(--ec-white);/* text on brown */
+  --ec-border-color: var(--ec-border);   /* hairline / component border */
+  --ec-cta: var(--ec-cinnabar);          /* primary action fill */
+  --ec-cta-ink: var(--ec-white);         /* text on primary action */
+  --ec-focus-ring: var(--ec-input-chrome); /* focus border (never cinnabar) */
+
+  /* ======================================================================
+     Legacy aliases → remapped onto the new palette so existing previews /
+     kits keep rendering during migration. Prefer the canonical tokens above.
+     ====================================================================== */
+  --ec-cinnabar-600: #b33212; /* hover / pressed */
+  --ec-cinnabar-700: #8f2810; /* deep */
+  --ec-cinnabar-100: #fbe3dc;
+  --ec-cinnabar-050: #fdf1ec;
+  --ec-ember: var(--ec-cinnabar);
+  --ec-ember-100: #fbe3dc;
+
+  --ec-ink: var(--ec-near-black);
+  --ec-ink-2: var(--ec-text-secondary);
+  --ec-ink-3: var(--ec-text-secondary);
+  --ec-ink-4: var(--ec-text-secondary);
+  --ec-paper: var(--ec-white);
+  --ec-cream: var(--ec-white);
+  --ec-cream-2: var(--ec-border);
+  --ec-card: var(--ec-white);
+  --ec-line: var(--ec-border);
+  --ec-line-strong: var(--ec-border);
+  --ec-slate: var(--ec-near-black);
+  --ec-slate-2: #241715;
+  --ec-slate-3: #3a2725;
+
+  --ec-success-bg: var(--ec-success-light);
+  --ec-warning-bg: var(--ec-warning-light);
+  --ec-danger: var(--ec-error);
+  --ec-danger-bg: var(--ec-error-light);
+  --ec-info-bg: var(--ec-info-light);
+
+  --ec-radius-xs: 4px;
+  --ec-radius-sm: 4px;
+  --ec-radius-md: 8px;
+  --ec-radius-pill: 9999px;
+
+  --ec-fs-display-xl: 48px;
+  --ec-fs-h4: 20px;
+  --ec-fs-h5: 18px;
+  --ec-fs-caption: 14px;
+  --ec-fs-eyebrow: 12px;
+
+  --ec-space-1: 4px;  --ec-space-2: 8px;  --ec-space-3: 12px; --ec-space-4: 16px;
+  --ec-space-5: 20px; --ec-space-6: 24px; --ec-space-8: 32px; --ec-space-10: 40px;
+  --ec-space-12: 48px; --ec-space-16: 64px; --ec-space-20: 80px;
+}
+
+/* ==========================================================================
+   Government / Admin (dark) theme.
+   Apply data-ec-theme="gov" on the app root (or any container). Near-black and
+   white only — no brown surface for chrome, no cinnabar CTA. Cards use a 20%
+   white border for separation against the near-black background.
+   ========================================================================== */
+[data-ec-theme="gov"] {
+  --ec-bg: var(--ec-near-black);
+  --ec-surface: var(--ec-near-black);
+  --ec-surface-elevated: var(--ec-brown);
+  --ec-text: var(--ec-white);
+  --ec-text-2: rgba(255, 255, 255, 0.6);
+  --ec-text-placeholder: rgba(255, 255, 255, 0.4);
+  --ec-border-color: rgba(255, 255, 255, 0.2);
+  --ec-cta: var(--ec-white);
+  --ec-cta-ink: var(--ec-near-black);
+  --ec-focus-ring: var(--ec-white);
+
+  /* legacy neutral remaps for the dark surface */
+  --ec-ink: var(--ec-white);
+  --ec-ink-2: rgba(255, 255, 255, 0.6);
+  --ec-ink-3: rgba(255, 255, 255, 0.6);
+  --ec-ink-4: rgba(255, 255, 255, 0.4);
+  --ec-paper: var(--ec-near-black);
+  --ec-cream: var(--ec-near-black);
+  --ec-cream-2: rgba(255, 255, 255, 0.12);
+  --ec-card: var(--ec-near-black);
+  --ec-line: rgba(255, 255, 255, 0.2);
+  --ec-line-strong: rgba(255, 255, 255, 0.32);
+}
+
+/* ==========================================================================
+   Semantic typography classes — drop-in, no utility soup.
+   Display tier (display / h1 / h2) is PP Fragment Glare Light, weight 300 ONLY.
+   Everything from h3 down is PP Neue Montreal.
+   ========================================================================== */
+.ec-display {
+  font-family: var(--ec-font-display);
+  font-weight: 300;
+  font-size: var(--ec-fs-display);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--ec-text);
+}
+.ec-h1 {
+  font-family: var(--ec-font-display);
+  font-weight: 300;
+  font-size: var(--ec-fs-h1);
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  color: var(--ec-text);
+}
+.ec-h2 {
+  font-family: var(--ec-font-display);
+  font-weight: 300;
+  font-size: var(--ec-fs-h2);
+  line-height: 1.2;
+  color: var(--ec-text);
+}
+.ec-h3 {
+  font-family: var(--ec-font-body);
+  font-weight: 500;
+  font-size: var(--ec-fs-h3);
+  line-height: 1.3;
+  color: var(--ec-text);
+}
+.ec-card-title {
+  font-family: var(--ec-font-body);
+  font-weight: 500;
+  font-size: var(--ec-fs-card-title);
+  line-height: 1.3;
+  color: var(--ec-text);
+}
+.ec-body-lg {
+  font-family: var(--ec-font-body);
+  font-weight: 400;
+  font-size: var(--ec-fs-body-lg);
+  line-height: 1.5;
+  color: var(--ec-text);
+}
+.ec-body {
+  font-family: var(--ec-font-body);
+  font-weight: 400;
+  font-size: var(--ec-fs-body);
+  line-height: 1.5;
+  color: var(--ec-text);
+}
+.ec-body-sm {
+  font-family: var(--ec-font-body);
+  font-weight: 400;
+  font-size: var(--ec-fs-body-sm);
+  line-height: 1.5;
+  color: var(--ec-text-2);
+}
+.ec-label {
+  font-family: var(--ec-font-body);
+  font-weight: 500;
+  font-size: var(--ec-fs-label);
+  line-height: 1.3;
+  color: var(--ec-text);
+}
+.ec-overline {
+  font-family: var(--ec-font-body);
+  font-weight: 500;
+  font-size: var(--ec-fs-overline);
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ec-text-2);
+}
+.ec-mono {
+  font-family: var(--ec-font-mono);
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--ec-text);
+}
+
+/* ---------- Legacy class aliases (map old names to the new scale) ---------- */
+.ec-display-xl { /* old hero 64 → now display 48 */
+  font-family: var(--ec-font-display);
+  font-weight: 300;
+  font-size: var(--ec-fs-display);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--ec-text);
+}
+.ec-h4 { /* → card-title */
+  font-family: var(--ec-font-body);
+  font-weight: 500;
+  font-size: var(--ec-fs-card-title);
+  line-height: 1.3;
+  color: var(--ec-text);
+}
+.ec-h5 { /* → 18px medium */
+  font-family: var(--ec-font-body);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1.3;
+  color: var(--ec-text);
+}
+.ec-caption { /* → body-sm */
+  font-family: var(--ec-font-body);
+  font-weight: 400;
+  font-size: var(--ec-fs-body-sm);
+  line-height: 1.5;
+  color: var(--ec-text-2);
+}
+.ec-eyebrow { /* → overline */
+  font-family: var(--ec-font-body);
+  font-weight: 500;
+  font-size: var(--ec-fs-overline);
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ec-text-2);
+}
+
+/* Base reset — opt-in by adding .ec-root to <body> (or a theme container). */
+.ec-root {
+  font-family: var(--ec-font-body);
+  font-size: var(--ec-fs-body);
+  line-height: 1.5;
+  color: var(--ec-text);
+  background: var(--ec-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Links — default to the CTA color; underline on hover. */
+a {
+  color: var(--ec-cinnabar);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+[data-ec-theme="gov"] a {
+  color: var(--ec-white);
+}

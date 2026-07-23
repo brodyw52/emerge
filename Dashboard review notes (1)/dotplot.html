@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convoy 3 · Dot Plot</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FDF9F5; --ink:#1E1B18; --ember:#D9502B; --ember-deep:#C4451C;
+  --muted:#A29C94; --faint:#EBE2D8; --line:#E4DCD2; --sage:#2E7D4F; --sage-bg:#E3F2E7;
+  --amber:#B8860B;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:13px;padding:32px 40px 80px}
+h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px;letter-spacing:-0.5px}
+.sub{color:var(--muted);margin-top:6px;max-width:760px;line-height:1.5}
+.sub b{color:var(--ink)}
+header{margin-bottom:20px;border-bottom:2px solid var(--ink);padding-bottom:18px}
+.eyebrow{color:var(--ember);font-weight:600;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin:16px 0 4px;align-items:center;font-size:11.5px;color:#5a554f}
+.legend .item{display:flex;align-items:center;gap:6px}
+.dot{border-radius:50%;background:var(--ember);display:inline-block}
+.d0{width:7px;height:7px;background:transparent;border:1.5px solid var(--line)}
+.d1{width:8px;height:8px;opacity:.45}
+.d2{width:11px;height:11px;opacity:.7}
+.d3{width:14px;height:14px}
+.d4{width:17px;height:17px;background:var(--ember-deep);box-shadow:0 0 0 2px rgba(217,80,43,.2)}
+.dmiss{width:10px;height:3px;background:var(--faint);border-radius:2px;display:inline-block}
+.dexit{width:12px;height:12px;background:var(--sage);border-radius:3px;display:inline-block}
+
+.controls{display:flex;gap:10px;margin:18px 0 8px;flex-wrap:wrap}
+.controls button{font-family:'IBM Plex Mono',monospace;font-size:12px;padding:7px 14px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:20px}
+.controls button.on{background:var(--ink);color:var(--paper)}
+.controls button:hover{border-color:var(--ember);color:var(--ember)}
+.controls button.on:hover{color:var(--paper);background:var(--ember);border-color:var(--ember)}
+
+section.cohort{margin-top:44px}
+.cohort-head{display:flex;align-items:baseline;gap:14px;margin-bottom:4px}
+.cohort-head h2{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700}
+.cohort-head .stat{color:var(--muted);font-size:12px}
+.cohort-head .stat b{color:var(--ember)}
+
+table{border-collapse:collapse;margin-top:10px}
+th{font-weight:500;font-size:10.5px;color:var(--muted);padding:4px 3px;vertical-align:bottom}
+th.day{width:34px;text-align:center}
+th.day .dow{display:block;font-size:9px;letter-spacing:.5px}
+th.day .badge{display:inline-block;background:var(--faint);color:#8a8378;font-size:8.5px;padding:1px 4px;border-radius:3px;margin-top:2px}
+td{padding:0 3px;height:30px;text-align:center;vertical-align:middle}
+td.cell{width:34px;cursor:default;position:relative}
+td.name{text-align:left;padding-right:14px;white-space:nowrap;font-size:12px;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+td.meta{text-align:right;color:var(--muted);font-size:11px;padding-left:12px;white-space:nowrap}
+td.meta b{color:var(--ink)}
+tr.stu:hover td{background:#F6EFE7}
+tr.groupband td{padding:16px 0 6px;text-align:left;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;letter-spacing:.6px;text-transform:uppercase}
+tr.groupband .cnt{color:var(--muted);font-weight:400;font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:none;letter-spacing:0;margin-left:10px}
+tr.groupband.joined td{color:var(--ember)}
+tr.groupband.notjoined td{color:#7A7671}
+td.cell.postexit{background:var(--sage-bg)}
+tr.stu:hover td.cell.postexit{background:#d5e8db}
+
+.chips{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}
+.chip{font-size:9px;padding:2px 6px;border-radius:3px;letter-spacing:.3px}
+.chip.exam{background:#FCEEE7;color:var(--ember-deep)}
+.chip.exit{background:var(--sage-bg);color:var(--sage);font-weight:600}
+.chip.new{background:#EFE9E3;color:#7A7671}
+
+tr.dau td{border-top:1.5px solid var(--ink);padding-top:6px;height:44px;vertical-align:bottom}
+tr.dau td.name{font-size:10px;color:var(--muted);vertical-align:bottom;padding-bottom:4px}
+.bar{width:16px;background:var(--ink);margin:0 auto;border-radius:2px 2px 0 0;min-height:2px}
+tr.dau .bv{font-size:9px;color:var(--muted);display:block;margin-bottom:2px}
+
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--paper);padding:10px 13px;border-radius:8px;font-size:11.5px;line-height:1.55;opacity:0;transition:opacity .12s;z-index:10;max-width:280px;box-shadow:0 6px 24px rgba(30,27,24,.25)}
+#tip .t-name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;color:#fff}
+#tip .t-hi{color:#F6B49C}
+footer{margin-top:48px;color:var(--muted);font-size:11px;line-height:1.7;max-width:820px;border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:900px){body{padding:20px 12px 60px} td.meta .chips{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Emerge Career · Convoy 3 Experiment</div>
+  <h1>Every student, every day.</h1>
+  <p class="sub">Each row is one invited course-finisher. Each column is a day. A <b style="color:var(--ember)">dot</b> means they completed practice exams that day — bigger and darker means more exams. A <b style="color:var(--sage)">green square</b> marks the day a student left the pre-permit list (usually: permit progress). Hover any dot for detail. Window: <b>Jul 10 – 23, 2026</b> — Convoy 3 launched <b>Mon Jul 20</b>.</p>
+  <div class="legend">
+    <span class="item"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="dot d4"></span> 1–2 / 3–5 / 6–9 / 10+ exams</span>
+    <span class="item"><span class="dot d0"></span> active in window, idle that day</span>
+    <span class="item"><span class="dmiss"></span> no data</span>
+    <span class="item"><span class="dexit"></span> left pre-permit list</span>
+  </div>
+  <div class="controls">
+    <span style="color:var(--muted);align-self:center;font-size:11px">Sort:</span>
+    <button data-sort="activity" class="on">Most active</button>
+    <button data-sort="streak">Longest streak</button>
+    <button data-sort="fading">Recently faded</button>
+    <button data-toggle="hideidle">Hide fully idle rows</button>
+  </div>
+</header>
+<div id="plots"></div>
+<div id="tip"></div>
+<footer id="foot"></footer>
+<script>
+const DATA = {"days":["2026-07-10","2026-07-11","2026-07-12","2026-07-13","2026-07-14","2026-07-15","2026-07-16","2026-07-17","2026-07-18","2026-07-19","2026-07-20","2026-07-21","2026-07-22","2026-07-23"],"generated":"2026-07-23","students":[{"phone":"8950","name":"ALEXIS Stewart","cohort":1,"joined":0,"exams":{"2026-07-10":2,"2026-07-11":0,"2026-07-12":3,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":5,"avgScore":0.47,"clpPending":false,"theoryDate":"2026-08-13","exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":0},{"phone":"9919","name":"Andre Prendigast","cohort":1,"joined":0,"exams":{"2026-07-10":4,"2026-07-11":1,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":2,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":2,"2026-07-22":1,"2026-07-23":0},"totalExams":10,"avgScore":0.76,"clpPending":false,"theoryDate":"2026-08-26","exitedAfter":null,"enteredOn":null,"windowExams":3,"sid":1},{"phone":"1477","name":"Andre Spence","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":2,"2026-07-20":1,"2026-07-21":2,"2026-07-22":4,"2026-07-23":0},"totalExams":9,"avgScore":0.69,"clpPending":false,"theoryDate":"2026-07-27","exitedAfter":null,"enteredOn":null,"windowExams":7,"sid":2},{"phone":"9115","name":"Anthony Wilson","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":2,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":1,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":3,"avgScore":0.81,"clpPending":false,"theoryDate":"2026-08-24","exitedAfter":null,"enteredOn":null,"windowExams":1,"sid":3},{"phone":"7030","name":"Carlito Henry","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":3,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":3,"avgScore":0.67,"clpPending":false,"theoryDate":"2026-07-31","exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":4},{"phone":"4809","name":"Chelsea Alston","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":0,"avgScore":null,"clpPending":false,"theoryDate":"2026-07-30","exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":5},{"phone":"2924","name":"Christina Miller","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":2,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":2,"avgScore":0.46,"clpPending":false,"theoryDate":"2026-07-23","exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":6},{"phone":"3322","name":"Crystal Lopez","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":0,"avgScore":null,"clpPending":false,"theoryDate":"2026-09-01","exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":7},{"phone":"2892","name":"Jalal Chavies","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":2,"2026-07-17":3,"2026-07-18":1,"2026-07-19":1,"2026-07-20":4,"2026-07-21":3,"2026-07-22":2,"2026-07-23":1},"totalExams":17,"avgScore":0.79,"clpPending":false,"theoryDate":"2026-08-05","exitedAfter":null,"enteredOn":null,"windowExams":10,"sid":8},{"phone":"3452","name":"Jermaine Plummer","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":1,"2026-07-15":0,"2026-07-16":2,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":3,"avgScore":0.53,"clpPending":false,"theoryDate":"2026-07-29","exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":9},{"phone":"4300","name":"Jose Fortuna","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":1,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":1,"avgScore":0.76,"clpPending":false,"theoryDate":"2026-08-21","exitedAfter":null,"enteredOn":null,"windowExams":1,"sid":10},{"phone":"4329","name":"Josiah Mctier","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":0,"avgScore":null,"clpPending":false,"theoryDate":null,"exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":11},{"phone":"7965","name":"José Luis Rodriguez","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":1,"2026-07-17":0,"2026-07-18":1,"2026-07-19":0,"2026-07-20":2,"2026-07-21":0,"2026-07-22":3,"2026-07-23":0},"totalExams":7,"avgScore":0.6,"clpPending":false,"theoryDate":"2026-08-04","exitedAfter":null,"enteredOn":null,"windowExams":5,"sid":12},{"phone":"3235","name":"Justin Hoffman","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":3,"avgScore":null,"clpPending":false,"theoryDate":"2026-03-08","exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":13},{"phone":"5118","name":"Kascha Pinnock","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":3,"2026-07-21":2,"2026-07-22":1,"2026-07-23":2},"totalExams":8,"avgScore":0.9,"clpPending":false,"theoryDate":"2026-08-20","exitedAfter":null,"enteredOn":null,"windowExams":8,"sid":14},{"phone":"2470","name":"Keegan Lewis","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":1,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":1,"avgScore":0.56,"clpPending":false,"theoryDate":null,"exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":15},{"phone":"5878","name":"Keith Armsworth","cohort":1,"joined":0,"exams":{"2026-07-10":-1,"2026-07-11":-1,"2026-07-12":-1,"2026-07-13":-1,"2026-07-14":-1,"2026-07-15":-1,"2026-07-16":-1,"2026-07-17":-1,"2026-07-18":-1,"2026-07-19":-1,"2026-07-20":-1,"2026-07-21":-1,"2026-07-22":-1},"totalExams":0,"avgScore":null,"clpPending":false,"theoryDate":null,"exitedAfter":"2026-07-08","enteredOn":null,"windowExams":0,"sid":16},{"phone":"1333","name":"Lamont Edmonds","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":0,"avgScore":null,"clpPending":false,"theoryDate":null,"exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":17},{"phone":"2356","name":"Luis Paulino","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":2,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":2,"avgScore":0,"clpPending":false,"theoryDate":null,"exitedAfter":null,"enteredOn":null,"windowExams":2,"sid":18},{"phone":"7501","name":"Malcolm Shaw","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":0,"avgScore":null,"clpPending":false,"theoryDate":"2026-08-18","exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":19},{"phone":"4051","name":"Natale McAuley","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":1,"2026-07-17":1,"2026-07-18":4,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":8,"2026-07-23":0},"totalExams":14,"avgScore":0.63,"clpPending":false,"theoryDate":"2026-08-05","exitedAfter":null,"enteredOn":null,"windowExams":8,"sid":20},{"phone":"6345","name":"Oluwaseyi Fasoye","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":6,"2026-07-14":6,"2026-07-15":2,"2026-07-16":1,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":1,"2026-07-22":0,"2026-07-23":0},"totalExams":16,"avgScore":0.59,"clpPending":false,"theoryDate":"2026-07-31","exitedAfter":null,"enteredOn":null,"windowExams":1,"sid":21},{"phone":"3518","name":"Omar Cintron","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":1,"2026-07-20":1,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":2,"avgScore":0.72,"clpPending":false,"theoryDate":"2026-08-28","exitedAfter":null,"enteredOn":null,"windowExams":1,"sid":22},{"phone":"7442","name":"Orwin Charles","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":0,"avgScore":null,"clpPending":false,"theoryDate":null,"exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":23},{"phone":"7619","name":"Paul Diaz","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":2,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":2,"avgScore":0.68,"clpPending":false,"theoryDate":"2026-07-29","exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":24},{"phone":"9743","name":"Paul Shade","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":5,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":5,"avgScore":0.58,"clpPending":false,"theoryDate":"2026-08-18","exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":25},{"phone":"1840","name":"Ricardo Arroyo","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":6,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":5,"2026-07-20":4,"2026-07-21":14,"2026-07-22":12,"2026-07-23":0},"totalExams":85,"avgScore":0.8,"clpPending":false,"theoryDate":"2026-08-04","exitedAfter":null,"enteredOn":null,"windowExams":30,"sid":26},{"phone":"4880","name":"Ricky McCants","cohort":1,"joined":0,"exams":{"2026-07-10":5,"2026-07-11":0,"2026-07-12":8,"2026-07-13":8,"2026-07-14":5,"2026-07-15":2,"2026-07-16":5,"2026-07-17":2,"2026-07-18":0,"2026-07-19":0,"2026-07-20":2,"2026-07-21":1,"2026-07-22":2,"2026-07-23":0},"totalExams":40,"avgScore":0.75,"clpPending":false,"theoryDate":null,"exitedAfter":null,"enteredOn":null,"windowExams":5,"sid":27},{"phone":"3116","name":"Ronald Jones","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":1,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":2,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":1},"totalExams":3,"avgScore":0.41,"clpPending":false,"theoryDate":"2026-08-06","exitedAfter":null,"enteredOn":null,"windowExams":1,"sid":28},{"phone":"7395","name":"Samuel Harrington","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":1,"2026-07-20":4,"2026-07-21":2,"2026-07-22":5,"2026-07-23":2},"totalExams":14,"avgScore":0.68,"clpPending":false,"theoryDate":null,"exitedAfter":null,"enteredOn":null,"windowExams":13,"sid":29},{"phone":"1561","name":"Selassie Edwards","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":1,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":1,"avgScore":0.72,"clpPending":false,"theoryDate":null,"exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":30},{"phone":"7943","name":"Sharief Ponce","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":1,"avgScore":null,"clpPending":false,"theoryDate":"2026-08-14","exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":31},{"phone":"7965","name":"Shawn Blount","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":1},"totalExams":1,"avgScore":0.64,"clpPending":false,"theoryDate":"2026-08-27","exitedAfter":null,"enteredOn":null,"windowExams":1,"sid":32},{"phone":"6845","name":"Stacey Brinkley","cohort":1,"joined":0,"exams":{"2026-07-10":-1,"2026-07-11":-1,"2026-07-12":-1,"2026-07-13":-1,"2026-07-14":-1,"2026-07-15":-1,"2026-07-16":-1,"2026-07-17":-1,"2026-07-18":-1,"2026-07-19":-1,"2026-07-20":-1,"2026-07-21":-1,"2026-07-22":-1},"totalExams":0,"avgScore":null,"clpPending":false,"theoryDate":null,"exitedAfter":"2026-07-08","enteredOn":null,"windowExams":0,"sid":33},{"phone":"8419","name":"Stanley Guelee","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":3,"2026-07-12":1,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":7,"avgScore":0.5,"clpPending":false,"theoryDate":"2026-08-06","exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":34},{"phone":"6024","name":"Stefon Clark","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":1,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":1,"2026-07-22":0,"2026-07-23":0},"totalExams":2,"avgScore":0.65,"clpPending":false,"theoryDate":null,"exitedAfter":null,"enteredOn":null,"windowExams":1,"sid":35},{"phone":"4131","name":"Thomas Howard","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":1,"2026-07-12":3,"2026-07-13":0,"2026-07-14":1,"2026-07-15":0,"2026-07-16":1,"2026-07-17":1,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":7,"avgScore":0.66,"clpPending":false,"theoryDate":null,"exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":36},{"phone":"2928","name":"Todd Brown","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":2,"2026-07-12":5,"2026-07-13":0,"2026-07-14":0,"2026-07-15":2,"2026-07-16":0,"2026-07-17":2,"2026-07-18":0,"2026-07-19":0,"2026-07-20":1,"2026-07-21":1,"2026-07-22":0,"2026-07-23":5},"totalExams":38,"avgScore":0.67,"clpPending":false,"theoryDate":"2026-07-27","exitedAfter":null,"enteredOn":null,"windowExams":7,"sid":37},{"phone":"3124","name":"VANLEW Kelley","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":3,"2026-07-14":0,"2026-07-15":1,"2026-07-16":0,"2026-07-17":2,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":7,"2026-07-23":2},"totalExams":15,"avgScore":0.76,"clpPending":false,"theoryDate":null,"exitedAfter":null,"enteredOn":null,"windowExams":9,"sid":38},{"phone":"8878","name":"Wazhinska Parham","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":0,"avgScore":null,"clpPending":false,"theoryDate":null,"exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":39},{"phone":"2420","name":"Yonathan Lorenzo","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":0,"avgScore":null,"clpPending":false,"theoryDate":"2026-08-14","exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":40},{"phone":"9883","name":"dequavias lewis","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":2,"2026-07-14":2,"2026-07-15":2,"2026-07-16":1,"2026-07-17":13,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":1,"2026-07-23":0},"totalExams":21,"avgScore":0.8,"clpPending":false,"theoryDate":"2026-07-23","exitedAfter":null,"enteredOn":null,"windowExams":1,"sid":41},{"phone":"0573","name":"jhonathan arias","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":4,"2026-07-17":1,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":5,"avgScore":0.73,"clpPending":false,"theoryDate":null,"exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":42},{"phone":"0161","name":"joshua mendez","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":2,"2026-07-19":0,"2026-07-20":0,"2026-07-21":1,"2026-07-22":0,"2026-07-23":0},"totalExams":3,"avgScore":0.57,"clpPending":false,"theoryDate":null,"exitedAfter":null,"enteredOn":null,"windowExams":1,"sid":43},{"phone":"9699","name":"kevin davis","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":2,"2026-07-13":1,"2026-07-14":7,"2026-07-15":5,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":15,"avgScore":0.74,"clpPending":false,"theoryDate":null,"exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":44},{"phone":"5625","name":"wei yan","cohort":1,"joined":0,"exams":{"2026-07-10":0,"2026-07-11":1,"2026-07-12":0,"2026-07-13":1,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":1,"2026-07-22":0,"2026-07-23":0},"totalExams":31,"avgScore":0.79,"clpPending":false,"theoryDate":"2026-07-24","exitedAfter":null,"enteredOn":null,"windowExams":1,"sid":45},{"phone":"9691","name":"Daequan Roberts","cohort":1,"joined":1,"exams":{"2026-07-10":0,"2026-07-11":0,"2026-07-12":0,"2026-07-13":0,"2026-07-14":0,"2026-07-15":0,"2026-07-16":0,"2026-07-17":0,"2026-07-18":0,"2026-07-19":0,"2026-07-20":0,"2026-07-21":0,"2026-07-22":0,"2026-07-23":0},"totalExams":0,"avgScore":null,"clpPending":false,"theoryDate":"2026-08-05","exitedAfter":null,"enteredOn":null,"windowExams":0,"sid":46}]};
+const DAYS = DATA.days;
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const fmt = d => { const [y,m,dd]=d.split("-"); return `${+m}/${+dd}`; };
+const dow = d => DOW[new Date(d+"T12:00:00Z").getUTCDay()];
+
+function sizeClass(v){ if(v<=0) return "d0"; if(v<=2)return "d1"; if(v<=5)return "d2"; if(v<=9)return "d3"; return "d4"; }
+function streak(s){ let best=0,cur=0; for(const d of DAYS){ const v=s.exams[d]; if(v>0){cur++;best=Math.max(best,cur)}else if(v===0){cur=0} } return best; }
+function lastActiveIdx(s){ let li=-1; DAYS.forEach((d,i)=>{ if(s.exams[d]>0) li=i; }); return li; }
+
+let sortMode="activity", hideIdle=false;
+const tip=document.getElementById("tip");
+
+function render(){
+  const root=document.getElementById("plots"); root.innerHTML="";
+  [1].forEach(c=>{
+    let stus = DATA.students.filter(s=>s.cohort===c);
+    if(hideIdle) stus = stus.filter(s=>s.windowExams>0 || s.exitedAfter);
+    const sorters={
+      activity:(a,b)=>b.windowExams-a.windowExams,
+      streak:(a,b)=>streak(b)-streak(a)||b.windowExams-a.windowExams,
+      fading:(a,b)=>{const la=lastActiveIdx(a),lb=lastActiveIdx(b);const fa=(a.windowExams>0&&la<DAYS.length-3)?1:0,fb=(b.windowExams>0&&lb<DAYS.length-3)?1:0;return fb-fa|| (fa&&fb? b.windowExams-a.windowExams : b.windowExams-a.windowExams);}
+    };
+    const sec=document.createElement("section"); sec.className="cohort";
+    const joined=stus.filter(s=>s.joined).sort(sorters[sortMode]);
+    const notj=stus.filter(s=>!s.joined).sort(sorters[sortMode]);
+    const totJ=joined.reduce((a,s)=>a+s.windowExams,0), totN=notj.reduce((a,s)=>a+s.windowExams,0);
+    sec.innerHTML=`<div class="cohort-head"><h2>Convoy 3</h2>
+      <span class="stat">WhatsApp members: <b>${totJ}</b> exams · Invited only: <b>${totN}</b> exams this window</span></div>`;
+    const tbl=document.createElement("table");
+    // header
+    let h=`<tr><th></th>`;
+    DAYS.forEach(d=>{ h+=`<th class="day"><span class="dow">${dow(d)}</span>${fmt(d)}${d==="2026-07-20"?'<span class="badge">launch</span>':''}</th>`; });
+    h+=`<th style="text-align:right">window / total · avg</th></tr>`;
+    tbl.innerHTML=h;
+
+    const addGroup=(list,label,cls)=>{
+      const gb=document.createElement("tr"); gb.className="groupband "+cls;
+      gb.innerHTML=`<td colspan="${DAYS.length+2}">${label}<span class="cnt">${list.length} students · ${list.filter(s=>s.windowExams>0).length} active</span></td>`;
+      tbl.appendChild(gb);
+      list.forEach(s=>{
+        const tr=document.createElement("tr"); tr.className="stu";
+        const exitIdx = s.exitedAfter ? DAYS.indexOf(s.exitedAfter) : -1;
+        let cells="";
+        DAYS.forEach((d,i)=>{
+          const v=s.exams[d];
+          let inner, post = exitIdx>=0 && i>exitIdx ? " postexit":"";
+          if(exitIdx>=0 && i===exitIdx+1){ inner=`<span class="dexit"></span>`; post=" postexit"; }
+          else if(exitIdx>=0 && i>exitIdx+1){ inner=``; post=" postexit"; }
+          else if(v===-1||v===undefined) inner=`<span class="dmiss"></span>`;
+          else if(v===0) inner = `<span class="dot d0"></span>`;
+          else inner=`<span class="dot ${sizeClass(v)}"></span>`;
+          cells+=`<td class="cell${post}" data-day="${d}">${inner}</td>`;
+        });
+        const exam = s.theoryDate && s.theoryDate>="2026-07-23" ? `<span class="chip exam">exam ${fmt(s.theoryDate)}</span>`:"";
+        const exit = s.exitedAfter? `<span class="chip exit">left list</span>`:"";
+        const nw = s.enteredOn? `<span class="chip new">new ${fmt(s.enteredOn)}</span>`:"";
+        tr.innerHTML=`<td class="name" title="${s.name}">${s.name}<span class="chips">${exam}${exit}${nw}</span></td>${cells}
+          <td class="meta"><b>${s.windowExams}</b> / ${s.totalExams}${s.avgScore!=null?` · ${Math.round(s.avgScore*100)}%`:""}</td>`;
+        tr.dataset.sid=s.sid; tbl.appendChild(tr);
+      });
+    };
+    addGroup(joined,"In the WhatsApp group","joined");
+    addGroup(notj,"Invited, didn't join","notjoined");
+
+    // daily actives footer (dot plot vs DAU, built in)
+    const all=[...joined,...notj];
+    const dau=DAYS.map(d=>all.filter(s=>s.exams[d]>0).length);
+    const mx=Math.max(...dau,1);
+    const tr=document.createElement("tr"); tr.className="dau";
+    let dc=`<td class="name">active students / day →</td>`;
+    dau.forEach(v=>{ dc+=`<td><span class="bv">${v}</span><div class="bar" style="height:${Math.round(v/mx*26)+2}px"></div></td>`; });
+    dc+=`<td></td>`; tr.innerHTML=dc; tbl.appendChild(tr);
+    sec.appendChild(tbl); root.appendChild(sec);
+  });
+  bindTips();
+}
+
+function bindTips(){
+  document.querySelectorAll("td.cell").forEach(td=>{
+    td.addEventListener("mousemove",e=>{
+      const s=DATA.students[+td.closest("tr").dataset.sid];
+      if(!s) return;
+      const d=td.dataset.day, v=s.exams[d];
+      const exitIdx=s.exitedAfter?DAYS.indexOf(s.exitedAfter):-1, i=DAYS.indexOf(d);
+      let line;
+      if(exitIdx>=0&&i>exitIdx) line=`<span class="t-hi">Off the pre-permit list</span> — no longer in daily exports (likely permit progress).`;
+      else if(v===-1||v===undefined) line=`No snapshot data for this day.`;
+      else if(v===0) line=`Idle — 0 exams.`;
+      else line=`<span class="t-hi">${v} practice exam${v>1?"s":""}</span> completed.`;
+      tip.innerHTML=`<div class="t-name">${s.name}</div>${dow(d)} ${fmt(d)} — ${line}<br>
+        Window: ${s.windowExams} exams · All-time: ${s.totalExams}${s.avgScore!=null?` · avg ${Math.round(s.avgScore*100)}%`:""}<br>
+        ${s.joined?"✅ In WhatsApp group":"— Invited, not in group"}${s.theoryDate?` · theory exam ${fmt(s.theoryDate)}`:""}${s.clpPending?" · CLP pending":""}`;
+      tip.style.opacity=1;
+      const x=Math.min(e.clientX+16,window.innerWidth-300), y=Math.min(e.clientY+16,window.innerHeight-140);
+      tip.style.left=x+"px"; tip.style.top=y+"px";
+    });
+    td.addEventListener("mouseleave",()=>tip.style.opacity=0);
+  });
+}
+
+document.querySelectorAll(".controls button[data-sort]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".controls button[data-sort]").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); sortMode=b.dataset.sort; render();
+}));
+document.querySelector("[data-toggle=hideidle]").addEventListener("click",e=>{
+  hideIdle=!hideIdle; e.target.classList.toggle("on",hideIdle); render();
+});
+
+document.getElementById("foot").innerHTML=`Built from the 14-day permit timeseries (Jul 10 – 23) + student snapshot. “window / total” = exams since the Convoy 3 launch (Jul 20) / all-time practice exams; avg score is exam-weighted over the 14 days. “Left list” means the student appears in neither export — typically permit progression, worth verifying individually (Keith Armsworth, Stacey Brinkley). Generated ${DATA.generated}.`;
+
+render();
+</script>
+</body>
+</html>

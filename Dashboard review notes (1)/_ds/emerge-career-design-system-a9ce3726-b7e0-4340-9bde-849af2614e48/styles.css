@@ -1,0 +1,10 @@
+/* ==========================================================================
+   Emerge Career — canonical entry stylesheet.
+   --------------------------------------------------------------------------
+   Link this one file to get the whole system. It pulls in the design tokens,
+   the app type system, and the slides register (which colors_and_type.css
+   imports in turn).
+
+     <link rel="stylesheet" href="styles.css">
+   ========================================================================== */
+@import "colors_and_type.css";
